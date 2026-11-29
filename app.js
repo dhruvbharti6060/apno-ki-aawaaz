@@ -235,29 +235,48 @@ function demoTranslate(text, to) {
   }
   return null;
 }
-async function translate(text, from, to) {
-  if (from === to) return { text, src: 'same' };
+/* Translation chain. 1) our server (/api/translate: several providers, works when a phone's own network is blocked or rate-limited)
+   2) direct from the phone to public endpoints (used for Docker/offline-server builds) 3) labelled demo phrases 4) "NOT translated". */
+const SERVER_OK = location.protocol.startsWith('http') && !/^(localhost|127\.)/.test(location.hostname);
+async function serverTr(text, from, to) {
+  const j = await fetchJSON('/api/translate?from=' + from + '&to=' + to + '&text=' + encodeURIComponent(text));
+  if (!j || !j.text) throw new Error('empty'); return j.text;
+}
+async function directTr(text, from, to) {
   const q = encodeURIComponent(text);
   try {
     const j = await fetchJSON('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + from + '&tl=' + to + '&dt=t&q=' + q);
-    const out = (j[0] || []).map(x => x[0]).join('').trim();
-    if (out && norm(out) !== norm(text)) return { text: out, src: 'live' };
+    const out = (j[0] || []).map(x => x[0]).join('').trim(); if (out) return out;
   } catch (e) { /* next */ }
-  try {
-    const j = await fetchJSON('https://api.mymemory.translated.net/get?q=' + q + '&langpair=' + from + '|' + to);
-    const tt = j && j.responseData && j.responseData.translatedText;
-    if (tt && !/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(tt) && norm(tt) !== norm(text)) return { text: tt, src: 'live' };
-  } catch (e) { /* next */ }
+  const j = await fetchJSON('https://api.mymemory.translated.net/get?q=' + q.slice(0, 450) + '&langpair=' + from + '|' + to);
+  const tt = j && j.responseData && j.responseData.translatedText;
+  if (tt && !/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(tt)) return tt;
+  throw new Error('none');
+}
+const trCache = {};
+async function translate(text, from, to) {
+  if (from === to) return { text, src: 'same' };
+  const ck = from + '>' + to + '>' + text; if (trCache[ck]) return trCache[ck];
+  const same = o => norm(o) === norm(text) && text.trim().split(/\s+/).length > 3;   // identical output for a long sentence means it was not translated
+  for (const fn of SERVER_OK ? [serverTr, directTr] : [directTr]) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { const out = (await fn(text, from, to)).trim(); if (out && !same(out)) return trCache[ck] = { text: out, src: 'live' }; break; }
+      catch (e) { if (attempt === 0 && fn === serverTr) await new Promise(r => setTimeout(r, 400)); }
+    }
+  }
   const d = demoTranslate(text, to);
   if (d) return { text: d, src: 'sim' };
   return { text, src: 'sim-miss' };
 }
-async function translateBatch(arr, from, to) {       // one request for many short labels; null on any problem
-  try {
-    const j = await fetchJSON('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + from + '&tl=' + to + '&dt=t&q=' + encodeURIComponent(arr.join('\n')));
-    const out = (j[0] || []).map(x => x[0]).join('').split('\n').map(s => s.trim());
-    return out.length === arr.length ? out : null;
-  } catch (e) { return null; }
+async function translateBatch(arr, from, to) {       // many short labels at once; null on any problem
+  const joined = arr.join('\n');
+  for (const fn of SERVER_OK ? [serverTr, directTr] : [directTr]) {
+    try {
+      const out = (await fn(joined, from, to)).split('\n').map(x => x.trim());
+      if (out.length === arr.length) return out;
+    } catch (e) { /* next */ }
+  }
+  return null;
 }
 
 /* ---------- built-in phrases (work offline, no translation needed) ---------- */
