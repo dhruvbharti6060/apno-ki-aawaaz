@@ -18,3 +18,11 @@ Keep it live: speak the lines, do not paste text.
 **1:50 Honesty slide.** Open the About tab: show what is real and what is simulated.
 
 **2:00 Close.** "Bolo. Hum yaad rakhenge." Show the GitHub repo and live link.
+
+## Added scenes (latest build)
+- Switch language to Tamil/Bengali, tap Settings > Check voices: each language reads in its own voice (never Hindi by mistake).
+- Say: "Tell daughter to call me at 9 and tell son to bring medicines": one confirmation, two messages in two languages.
+- Tap SOS with Wi-Fi off: the alert still arrives in each relative's language.
+- Memories tab: add a memory by dictation, share it, edit it, delete it.
+- Reminders tab: add a daily medicine reminder; show Taken / Snooze and the family alert if missed.
+- Family tab: add a phone number, then use Call / WhatsApp.
