@@ -59,3 +59,8 @@ table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:8px 4px;b
 .seg button{flex:1;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:#fff;min-height:48px}
 .seg button.on{background:var(--y);color:#000;border-color:var(--y)}
 .chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:#26334a;color:var(--b);margin-left:6px}
+
+a.btn{display:inline-flex;align-items:center;text-decoration:none;font:inherit;font-weight:700;padding:12px 16px;border-radius:12px;color:#000;min-height:48px}
+a.btn.green{background:var(--g,#2ecc71)}
+textarea.f{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:#000;color:#fff;width:100%;margin:6px 0;resize:vertical}
+#vc table{width:100%;font-size:15px}#vc th{text-align:left}

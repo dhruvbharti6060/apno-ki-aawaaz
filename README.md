@@ -55,3 +55,9 @@ except text sent to the translation API and to the browser's speech service.
   recognise speech at once; if so, turn off "Keep my original voice recording" in the Family tab.
 - Intent parsing handles common phrasings only. Reminders fire only while the app is open.
 - Messages do not sync between devices (needs a backend: planned next).
+
+## Update: voices, batching, practical features
+- **Voices**: `/api/tts` (Vercel function, Microsoft neural voices via `msedge-tts`; optional `GOOGLE_TTS_API_KEY` / `ELEVENLABS_API_KEY`). Client chain: server → Google online voice → phone voice only if it matches the language. Punjabi has no server voice. `Family > Check voices` shows what works. The Docker build serves only static files, so it has no `/api/tts`.
+- **Multiple instructions** in one sentence are split, confirmed once, and sent to each relative in their language.
+- **Emergency alert / "I am fine today"** use built-in wording in all 11 languages (no network needed).
+- **Practical**: add/edit/delete memories, reminders, medicines (daily/weekly, snooze, taken, family alert after 30 min), tasks; remove members; delete messages; phone numbers with call/WhatsApp buttons; dictation in forms.

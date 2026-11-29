@@ -61,7 +61,15 @@ const T = {
     settings: 'Settings', textSize: 'Text size', sizes: ['Normal', 'Large', 'Extra large'], voiceSpeed: 'Voice speed', natural: 'Natural online voice (falls back to phone voice)',
     voiceFor: 'Phone voice', auto: 'Automatic (best available)', keepVoice: 'Keep my original voice recording', exportData: 'Download my data',
     wipe: 'Delete all my saved data', wiped: 'All your data was deleted.', chooseLang: 'Choose language',
-    replyingTo: n => `Replying to ${n}. Speak your message.`, tryVoice: 'Test voice',
+    replyingTo: n => `Replying to ${n}. Speak your message.`, tryVoice: 'Test voice', checkVoices: 'Check voices', noVoice: n => `No voice is available for ${n} right now, so I am only showing the text.`, builtin: 'built-in translation',
+    bTell: (n, m) => `tell ${n}: "${m}"`, bRemind: m => `remind you: ${m}`, bTask: m => `add task: ${m}`, bRem2: m => `remember: ${m}`,
+    batchAsk: (n, list) => `I will do ${n} things: ${list}. Shall I go ahead? Say yes or no.`, batchDone: n => `Done. ${n} things taken care of.`,
+    addMem: 'Add a memory', memPh: 'Type or dictate a memory…', shareFam: 'Share with family', saveBtn: 'Save', editBtn: 'Edit', editAsk: 'Edit this memory',
+    addRem: 'Add a reminder', remPh: 'What should I remind you about?', when: 'When', repeat: 'Repeat', rOnce: 'Once', rDaily: 'Every day', rWeekly: 'Every week',
+    kind: 'Type', kRem: 'Reminder', kMed: 'Medicine', kTask: 'Task', meds: 'Medicines', snooze: 'Snooze 10 min', taken: 'Taken ✓', missed: 'Missed',
+    takenCount: n => `taken ${n} times`, medAlert: (n, t) => `${n} has not confirmed: ${t}`, medDue: t => `Time for your medicine: ${t}`,
+    removeMember: 'Remove', phone: 'Phone number', call: 'Call', chat: 'WhatsApp', imOk: '✅ I am fine today', imOkSent: 'Your family has been told you are fine.', lastOk: 'Last check-in', never: 'never',
+    delMsg: 'Delete', fillText: 'Please type something first.', dictate: 'Dictate', listenNow: 'Listening…',
     aboutTitle: 'What works and what is simulated', real: 'REAL', simB: 'SIMULATED', urgent: 'URGENT'
   },
   hi: {
@@ -109,7 +117,15 @@ const T = {
     settings: 'सेटिंग', textSize: 'अक्षर का आकार', sizes: ['सामान्य', 'बड़ा', 'बहुत बड़ा'], voiceSpeed: 'आवाज़ की गति', natural: 'प्राकृतिक ऑनलाइन आवाज़ (न चले तो फ़ोन की आवाज़)',
     voiceFor: 'फ़ोन की आवाज़', auto: 'अपने-आप (सबसे अच्छी)', keepVoice: 'मेरी असली आवाज़ रिकॉर्ड रखें', exportData: 'मेरा डेटा डाउनलोड करें',
     wipe: 'मेरा सारा डेटा मिटाएँ', wiped: 'आपका सारा डेटा मिटा दिया गया।', chooseLang: 'भाषा चुनें',
-    replyingTo: n => `${n} को जवाब दे रहे हैं। अपना संदेश बोलिए।`, tryVoice: 'आवाज़ जाँचें',
+    replyingTo: n => `${n} को जवाब दे रहे हैं। अपना संदेश बोलिए।`, tryVoice: 'आवाज़ जाँचें', checkVoices: 'आवाज़ें जाँचें', noVoice: n => `अभी ${n} के लिए कोई आवाज़ नहीं है, इसलिए सिर्फ़ लिखा हुआ दिखा रहा हूँ।`, builtin: 'अंतर्निहित अनुवाद',
+    bTell: (n, m) => `${n} से कहूँगा: "${m}"`, bRemind: m => `आपको याद दिलाऊँगा: ${m}`, bTask: m => `काम जोड़ूँगा: ${m}`, bRem2: m => `याद रखूँगा: ${m}`,
+    batchAsk: (n, list) => `मैं ${n} काम करूँगा: ${list}। क्या आगे बढ़ूँ? हाँ या नहीं बोलिए।`, batchDone: n => `हो गया। ${n} काम निपट गए।`,
+    addMem: 'याद जोड़ें', memPh: 'यहाँ लिखें या बोलकर लिखवाएँ…', shareFam: 'परिवार के साथ साझा करें', saveBtn: 'सहेजें', editBtn: 'बदलें', editAsk: 'इस याद को बदलें',
+    addRem: 'रिमाइंडर जोड़ें', remPh: 'किस बात की याद दिलाऊँ?', when: 'कब', repeat: 'दोहराएँ', rOnce: 'एक बार', rDaily: 'हर दिन', rWeekly: 'हर हफ़्ते',
+    kind: 'प्रकार', kRem: 'रिमाइंडर', kMed: 'दवाई', kTask: 'काम', meds: 'दवाइयाँ', snooze: '10 मिनट बाद', taken: 'ले ली ✓', missed: 'छूट गई',
+    takenCount: n => `${n} बार ली`, medAlert: (n, t) => `${n} ने पुष्टि नहीं की: ${t}`, medDue: t => `दवाई का समय: ${t}`,
+    removeMember: 'हटाएँ', phone: 'फ़ोन नंबर', call: 'फ़ोन करें', chat: 'WhatsApp', imOk: '✅ मैं आज ठीक हूँ', imOkSent: 'परिवार को बता दिया कि आप ठीक हैं।', lastOk: 'आख़िरी खैरियत', never: 'कभी नहीं',
+    delMsg: 'मिटाएँ', fillText: 'पहले कुछ लिखिए।', dictate: 'बोलकर लिखें', listenNow: 'सुन रहा हूँ…',
     aboutTitle: 'क्या सच में चलता है और क्या नमूना है', real: 'असली', simB: 'नमूना', urgent: 'ज़रूरी'
   }
 };
@@ -244,49 +260,90 @@ async function translateBatch(arr, from, to) {       // one request for many sho
   } catch (e) { return null; }
 }
 
-/* ---------- speech out: natural online voice with phone-voice fallback ---------- */
-let speechToken = 0, curAudio = null;
+/* ---------- built-in phrases (work offline, no translation needed) ---------- */
+const SAMPLE = {
+  en: 'Hello, this is how I sound.', hi: 'नमस्ते, मैं आपकी आवाज़ हूँ।', bn: 'নমস্কার, আমি আপনার সহায়ক।', ta: 'வணக்கம், நான் உங்கள் உதவியாளர்.',
+  te: 'నమస్కారం, నేను మీ సహాయకుడిని.', mr: 'नमस्कार, मी तुमचा मदतनीस आहे.', gu: 'નમસ્તે, હું તમારો સહાયક છું.', kn: 'ನಮಸ್ಕಾರ, ನಾನು ನಿಮ್ಮ ಸಹಾಯಕ.',
+  ml: 'നമസ്കാരം, ഞാൻ നിങ്ങളുടെ സഹായിയാണ്.', pa: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਤੁਹਾਡਾ ਸਹਾਇਕ ਹਾਂ।', ur: 'السلام علیکم، میں آپ کا مددگار ہوں۔'
+};
+const PH = {                                         // safety phrases must never depend on the network
+  sos: {
+    en: n => `EMERGENCY: ${n} needs help. Please call immediately.`, hi: n => `आपातकाल: ${n} को मदद चाहिए। कृपया तुरंत फ़ोन करें।`,
+    bn: n => `জরুরি: ${n}-এর সাহায্য দরকার। দয়া করে এখনই ফোন করুন।`, ta: n => `அவசரம்: ${n} அவர்களுக்கு உதவி தேவை. உடனே அழைக்கவும்.`,
+    te: n => `అత్యవసరం: ${n} గారికి సహాయం కావాలి. దయచేసి వెంటనే ఫోన్ చేయండి.`, mr: n => `आणीबाणी: ${n} यांना मदत हवी आहे. कृपया लगेच फोन करा.`,
+    gu: n => `કટોકટી: ${n} ને મદદની જરૂર છે. કૃપા કરીને તરત ફોન કરો.`, kn: n => `ತುರ್ತು: ${n} ಅವರಿಗೆ ಸಹಾಯ ಬೇಕು. ದಯವಿಟ್ಟು ತಕ್ಷಣ ಕರೆ ಮಾಡಿ.`,
+    ml: n => `അടിയന്തരം: ${n} ന് സഹായം വേണം. ദയവായി ഉടൻ വിളിക്കൂ.`, pa: n => `ਐਮਰਜੈਂਸੀ: ${n} ਨੂੰ ਮਦਦ ਚਾਹੀਦੀ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਤੁਰੰਤ ਫ਼ੋਨ ਕਰੋ।`,
+    ur: n => `ہنگامی صورتحال: ${n} کو مدد کی ضرورت ہے۔ براہ کرم فوراً فون کریں۔`
+  },
+  fine: {
+    en: n => `${n}: I am fine today. Please do not worry.`, hi: n => `${n}: मैं आज ठीक हूँ। चिंता मत कीजिए।`, bn: n => `${n}: আমি আজ ভালো আছি। চিন্তা করবেন না।`,
+    ta: n => `${n}: நான் இன்று நலமாக இருக்கிறேன். கவலைப்பட வேண்டாம்.`, te: n => `${n}: నేను ఈ రోజు బాగున్నాను. చింతించకండి.`, mr: n => `${n}: मी आज ठीक आहे. काळजी करू नका.`,
+    gu: n => `${n}: હું આજે ઠીક છું. ચિંતા કરશો નહીં.`, kn: n => `${n}: ನಾನು ಇಂದು ಚೆನ್ನಾಗಿದ್ದೇನೆ. ಚಿಂತಿಸಬೇಡಿ.`, ml: n => `${n}: ഞാൻ ഇന്ന് സുഖമായിരിക്കുന്നു. വിഷമിക്കേണ്ട.`,
+    pa: n => `${n}: ਮੈਂ ਅੱਜ ਠੀਕ ਹਾਂ। ਚਿੰਤਾ ਨਾ ਕਰੋ।`, ur: n => `${n}: میں آج ٹھیک ہوں۔ فکر نہ کریں۔`
+  }
+};
+
+/* ---------- speech out ----------
+   Order: 1) our server's neural voice (/api/tts, same quality for every language, independent of the phone)
+          2) Google's online voice  3) a phone voice, ONLY if the phone really has one for that exact language.
+   We never speak with a voice for a different language (that is what made Tamil sound like Hindi). */
+let speechToken = 0, curAudio = null, lastEngine = '';
+const serverBad = {};                              // lang -> time until which we skip the server voice
+const ONLINE = location.protocol.startsWith('http') && !/^(localhost|127\.)/.test(location.hostname);
 function stopSpeech() { speechToken++; try { speechSynthesis.cancel(); } catch (e) {} if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } }
 function voices() { try { return speechSynthesis.getVoices() || []; } catch (e) { return []; } }
+function phoneVoices(code) { return voices().filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(code)); }
 function bestVoice(code) {
-  const pref = S.set.voice[code];
-  const all = voices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code.slice(0, 2)));
+  const all = phoneVoices(code), pref = S.set.voice[code];
   if (pref) { const v = all.find(x => x.voiceURI === pref); if (v) return v; }
-  const score = v => (/natural|neural|online/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 4 : 0) + (/premium|enhanced/i.test(v.name) ? 5 : 0) + (/microsoft/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1) + (v.lang.toLowerCase() === lang(code).sr.toLowerCase() ? 1 : 0);
+  const score = v => (/natural|neural|online/i.test(v.name) ? 6 : 0) + (/google/i.test(v.name) ? 4 : 0) + (/premium|enhanced/i.test(v.name) ? 5 : 0) + (/microsoft/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1) + (v.lang.toLowerCase().replace('_', '-') === lang(code).sr.toLowerCase() ? 1 : 0);
   return all.sort((a, b) => score(b) - score(a))[0] || null;
 }
-function speakBrowser(text, code) {
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lang(code).sr; u.rate = 0.92 * S.set.rate; u.pitch = 1;
-  const v = bestVoice(code); if (v) u.voice = v;
-  speechSynthesis.speak(u);
+function phoneSpeak(text, code) {
+  const v = bestVoice(code); if (!v || !('speechSynthesis' in window)) return false;
+  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 0.92 * S.set.rate;
+  speechSynthesis.speak(u); return true;
 }
 function chunks(text) {
-  const parts = text.replace(/\s+/g, ' ').match(/[^.!?।\n]+[.!?।]?/g) || [text], out = [];
+  const parts = text.replace(/\s+/g, ' ').match(/[^.!?।۔\n]+[.!?।۔]?/g) || [text], out = [];
   let cur = '';
   for (const p of parts) { if ((cur + p).length > 170) { if (cur) out.push(cur.trim()); cur = p; } else cur += p; }
   if (cur.trim()) out.push(cur.trim());
   return out.flatMap(c => c.length > 190 ? c.match(/.{1,170}(\s|$)/g) : [c]);
 }
-function speakNatural(text, code, token) {
-  const list = chunks(text); let i = 0;
+function playSeq(list, urlFor, token) {              // plays chunks one after another; rejects with {idx} of the chunk that failed
   return new Promise((resolve, reject) => {
+    let i = 0;
     const next = () => {
       if (token !== speechToken || i >= list.length) return resolve();
-      const a = new Audio('https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=' + code + '&q=' + encodeURIComponent(list[i++]));
+      const idx = i++, a = new Audio(urlFor(list[idx]));
       curAudio = a; a.playbackRate = S.set.rate;
-      a.onended = next; a.onerror = () => reject(new Error('tts'));
-      a.play().catch(reject);
+      a.onended = next; a.onerror = () => reject({ idx }); a.play().catch(() => reject({ idx }));
     };
     next();
   });
 }
-function speak(text, code) {
+async function speak(text, code) {
   code = code || S.ui; stopSpeech(); const token = speechToken;
   if (!text) return;
-  if (S.set.natural && typeof Audio !== 'undefined') { speakNatural(text, code, token).catch(() => { if (token === speechToken) speakBrowser(text, code); }); }
-  else speakBrowser(text, code);
+  let list = chunks(text);
+  const engines = [];
+  if (S.set.natural && ONLINE && !(serverBad[code] > Date.now())) engines.push('server');
+  if (S.set.natural) engines.push('google');
+  engines.push('phone');
+  for (const e of engines) {
+    if (token !== speechToken || !list.length) return;
+    try {
+      if (e === 'server') await playSeq(list, c => '/api/tts?lang=' + code + '&text=' + encodeURIComponent(c), token);
+      else if (e === 'google') await playSeq(list, c => 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=' + code + '&q=' + encodeURIComponent(c), token);
+      else if (!phoneSpeak(list.join(' '), code)) continue;
+      lastEngine = e; return;
+    } catch (err) {
+      if (e === 'server') serverBad[code] = Date.now() + 120000;
+      list = list.slice((err && err.idx) || 0);       // continue with what has not been spoken yet
+    }
+  }
+  if (token === speechToken) toast(L().noVoice(lang(code).n));
 }
 async function say(text, opts) {                    // text is in the UI language for en/hi, English otherwise
   opts = opts || {}; const code = opts.lang || S.ui;
@@ -295,6 +352,16 @@ async function say(text, opts) {                    // text is in the UI languag
   if (!opts.noTr && needsTr(code)) { const r = await translate(text, 'en', code); if (r.src === 'live') { out = r.text; spoken = code; } $('#reply').textContent = out; }
   speak(out, spoken);
   return out;
+}
+async function voiceCheck() {
+  const box = $('#vc'); if (!box) return; box.innerHTML = '<div class="empty">…</div>';
+  let d = null; try { d = await fetchJSON('/api/tts?diag=all'); } catch (e) { /* server voice not available here */ }
+  const rows = LANGS.map(x => {
+    const t = d && d.tests && d.tests[x.c], n = phoneVoices(x.c).length;
+    return `<tr><td><b>${x.n}</b></td><td>${t ? (t.ok ? '✓ ' + esc(t.provider) : '✗') : '—'}</td><td>${n ? n : '✗'}</td><td><button class="btn alt tog" data-act="sample" data-v="${x.c}">▶</button></td></tr>`;
+  }).join('');
+  box.innerHTML = `<table><tr><th>Language</th><th>Server voice</th><th>Phone voices</th><th></th></tr>${rows}</table>
+    <small>${d ? 'Server voices: ' + (d.ok ? 'working' : 'not working') + '. ' : 'Server voice route not reachable (offline or Docker build). '}Last used: ${esc(lastEngine || 'none yet')}. A language with ✗ in both columns can only be shown as text, never read in a wrong voice.</small>`;
 }
 
 /* ---------- family lookup ---------- */
@@ -331,7 +398,15 @@ function parseWhen(t) {
 }
 const STOP = new Set(['what', 'when', 'where', 'who', 'is', 'the', 'my', 'a', 'an', 'of', 'to', 'and', 'did', 'do', 'does', 'tell', 'me', 'about', 'on', 'in', 'क्या', 'कब', 'कहाँ', 'कौन', 'है', 'का', 'की', 'के', 'में', 'को', 'मुझे', 'बताओ', 'था', 'थी', 'से', 'पर']);
 
-function parse(raw) {
+const VALID_BATCH = p => (p.type === 'send' && p.to && p.body) || p.type === 'remind' || p.type === 'task' || p.type === 'remember';
+function splitBatch(text) {
+  const parts = text.split(/\s*[;]\s*|\s*,?\s+(?:and then|and also|and|then|also|plus)\s+|\s+(?:और फिर|और|फिर|तथा|साथ ही)\s+/i).map(x => x.trim()).filter(Boolean);
+  if (parts.length < 2) return null;
+  const items = [];
+  for (const part of parts) { const p = parse(part, true); if (!VALID_BATCH(p)) return null; items.push(p); }
+  return { type: 'batch', items };
+}
+function parse(raw, noSplit) {
   const text = raw.trim().replace(/[?!।.]+$/g, '').trim();
   const lo = text.toLowerCase();
   if (S.pending) {
@@ -339,6 +414,7 @@ function parse(raw) {
     if (/^(no|nope|cancel|stop|नहीं|नही|रुको|मत|रद्द)/i.test(lo)) return { type: 'confirmNo' };
   }
   if (S.replyTarget) return { type: 'send', to: S.replyTarget === 'all' ? 'all' : user(S.replyTarget), body: text };
+  if (!noSplit && !/^(emergency|sos|help me)/i.test(lo)) { const b = splitBatch(text); if (b) return b; }
 
   if (/^(emergency|sos|help me|i need help|alert (the |my )?family)|बचाओ|मदद करो|आपातकाल|इमरजेंसी/i.test(lo)) return { type: 'sos' };
   if (/(my reminders|what.*reminders|list.*reminders|मेरे रिमाइंडर|कौन.*रिमाइंडर|रिमाइंडर.*(सुनाओ|बताओ))/i.test(lo)) return { type: 'listRem' };
@@ -409,6 +485,13 @@ async function handle(raw) {
       pendingAudio = lastAudioPromise; lastAudioPromise = null; save();
       return askConfirm(to === 'all' ? l.confirmAll(p.body) : l.confirm(uname(to), p.body));
     }
+    case 'batch': {
+      S.replyTarget = null;
+      const lines = p.items.map(i => i.type === 'send' ? l.bTell(i.to === 'all' ? (S.ui === 'hi' ? 'सबको' : 'everyone') : uname(i.to), i.body) : i.type === 'remind' ? l.bRemind(i.body) : i.type === 'task' ? l.bTask(i.body) : l.bRem2(i.body));
+      S.pending = { kind: 'send', lang: srcLang, orig: raw !== text ? raw : null, items: p.items.map(i => i.type === 'send' ? { type: 'send', to: i.to === 'all' ? 'all' : i.to.id, body: i.body } : i) }; save();
+      pendingAudio = null; lastAudioPromise = null;
+      return askConfirm(l.batchAsk(p.items.length, lines.join('; ')));
+    }
     case 'replyCheck': return replyCheck(p);
     case 'readMsgs': return readMsgs();
     case 'digest': {
@@ -459,8 +542,18 @@ function askConfirm(msg) {
   if (needsTr(S.ui)) translate(msg, 'en', S.ui).then(r => speak(r.src === 'live' ? r.text : msg, r.src === 'live' ? S.ui : 'en')); else speak(msg);
 }
 function askSOS() {
-  S.pending = { kind: 'send', to: 'all', body: T.en.sosText(uname(me(), 'en')), lang: 'en', urgent: true }; save();
+  S.pending = { kind: 'send', to: 'all', builtin: 'sos', urgent: true }; save();
   askConfirm(L().sosAsk);
+}
+async function imOk() {
+  S.pending = null; pendingAudio = null; save();
+  const from = me(), l = L(), now = nowTs();
+  for (const to of S.users.filter(u => u.id !== from.id)) pushBuiltin('fine', from, to, false);
+  from.lastOk = now; save(); render(); toast('📲 ' + l.imOkSent); say(l.imOkSent);
+}
+function pushBuiltin(key, from, to, urgent) {
+  const own = from.lang, txt = (PH[key][own] || PH[key].en)(uname(from, own)), tr = (PH[key][to.lang] || PH[key].en)(uname(from, to.lang));
+  S.messages.push({ id: rid(), from: from.id, to: to.id, lang: own, text: txt, orig: null, tr, trSrc: own === to.lang ? 'same' : 'builtin', hasAudio: false, urgent, t: nowTs(), delivered: nowTs(), heard: null, ack: null });
 }
 async function doConfirm() {
   const ps = S.pending; if (!ps) return;
@@ -471,18 +564,34 @@ async function doSend() {
   const ps = S.pending; if (!ps || ps.kind !== 'send') return;
   S.pending = null; save();
   const from = me();
-  const targets = ps.to === 'all' ? S.users.filter(u => u.id !== from.id) : [user(ps.to)];
-  const audio = pendingAudio ? await pendingAudio : null; pendingAudio = null;
-  for (const to of targets) {
-    const tr = await translate(ps.body, ps.lang, to.lang), id = rid();
-    if (audio) putAudio(id, audio);
-    const prev = [...S.messages].reverse().find(m => m.from === to.id && m.to === from.id && !m.answered);
-    S.messages.push({ id, from: from.id, to: to.id, lang: ps.lang, text: ps.body, orig: ps.orig, tr: tr.text, trSrc: tr.src, hasAudio: !!audio, urgent: !!ps.urgent, t: nowTs(), delivered: nowTs(), heard: null, ack: null });
-    if (prev) prev.answered = true;
+  if (ps.builtin) {                                  // safety messages never depend on the network
+    const targets = S.users.filter(u => u.id !== from.id);
+    targets.forEach(to => pushBuiltin(ps.builtin, from, to, !!ps.urgent));
+    save(); render();
+    toast('📲 ' + (S.ui === 'hi' ? 'SMS/WhatsApp सूचना भेजी (नमूना)' : 'SMS/WhatsApp alert sent (simulated)') + ' → 👪');
+    return say(ps.urgent ? L().sosSent : L().sentAll);
+  }
+  const items = ps.items || [{ type: 'send', to: ps.to, body: ps.body }];
+  const audio = items.length === 1 && pendingAudio ? await pendingAudio : null; pendingAudio = null;
+  const names = [];
+  for (const it of items) {
+    if (it.type === 'remind') { S.reminders.push({ id: rid(), owner: S.me, kind: 'reminder', text: it.body, when: it.when.label, dueAt: it.when.dueAt, done: false, fired: false, t: nowTs() }); continue; }
+    if (it.type === 'task') { S.reminders.push({ id: rid(), owner: S.me, kind: 'task', text: it.body, done: false, t: nowTs() }); continue; }
+    if (it.type === 'remember') { S.memories.push({ id: rid(), owner: S.me, text: it.body, lang: ps.lang, shared: false, t: nowTs() }); continue; }
+    const targets = it.to === 'all' ? S.users.filter(u => u.id !== from.id) : [user(it.to)];
+    for (const to of targets) {
+      const tr = await translate(it.body, ps.lang, to.lang), id = rid();
+      if (audio) putAudio(id, audio);
+      const prev = [...S.messages].reverse().find(m => m.from === to.id && m.to === from.id && !m.answered);
+      S.messages.push({ id, from: from.id, to: to.id, lang: ps.lang, text: it.body, orig: items.length === 1 ? ps.orig : null, tr: tr.text, trSrc: tr.src, hasAudio: !!audio, urgent: !!ps.urgent, t: nowTs(), delivered: nowTs(), heard: null, ack: null });
+      if (prev) prev.answered = true;
+      names.push(uname(to));
+    }
   }
   save(); render();
-  toast('📲 ' + (S.ui === 'hi' ? 'SMS/WhatsApp सूचना भेजी (नमूना)' : 'SMS/WhatsApp alert sent (simulated)') + ' → ' + (ps.to === 'all' ? '👪' : uname(targets[0])));
-  say(ps.urgent ? L().sosSent : ps.to === 'all' ? L().sentAll : L().sent(uname(targets[0])));
+  toast('📲 ' + (S.ui === 'hi' ? 'SMS/WhatsApp सूचना भेजी (नमूना)' : 'SMS/WhatsApp alert sent (simulated)') + ' → ' + (names.join(', ') || '✓'));
+  if (ps.items) return say(L().batchDone(items.length));
+  say(ps.to === 'all' ? L().sentAll : L().sent(names[0]));
 }
 function statusOf(m) { const st = L().st; return m.ack ? st.ack : m.heard ? st.heard : m.delivered ? st.delivered : st.sent; }
 async function replyCheck(p) {
@@ -583,18 +692,19 @@ function steps(m) {
 }
 function msgCard(m, incoming) {
   const l = L(), other = user(incoming ? m.from : m.to);
-  const trLabel = m.trSrc === 'live' ? l.live : m.trSrc === 'sim-miss' ? l.miss : l.sim;
+  const trLabel = m.trSrc === 'live' ? l.live : m.trSrc === 'sim-miss' ? l.miss : m.trSrc === 'builtin' ? l.builtin : l.sim;
   const translated = m.lang !== user(m.to).lang;
   return `<div class="card${m.urgent ? ' urgent' : ''}">
     <div class="meta">${m.urgent ? '🆘 ' + l.urgent + ' · ' : ''}${incoming ? l.from : l.to} <b>${esc(uname(other))}</b> · ${ago(m.t)}</div>
     <div>${esc(incoming ? m.tr : (m.orig || m.text))}</div>
-    ${incoming && translated ? `<div class="orig">${l.original}: ${esc(m.orig || m.text)} <span class="badge ${m.trSrc === 'live' ? 'real' : 'sim'}">${trLabel}</span>${m.trSrc === 'sim-miss' ? `<button class="btn alt tog" data-act="retr" data-id="${m.id}">${l.retry}</button>` : ''}</div>` : ''}
+    ${incoming && translated ? `<div class="orig">${l.original}: ${esc(m.orig || m.text)} <span class="badge ${m.trSrc === 'live' || m.trSrc === 'builtin' ? 'real' : 'sim'}">${trLabel}</span>${m.trSrc === 'sim-miss' ? `<button class="btn alt tog" data-act="retr" data-id="${m.id}">${l.retry}</button>` : ''}</div>` : ''}
     ${incoming ? `<div class="row">
       <button class="btn alt" data-act="orig" data-id="${m.id}">▶ ${l.playOrig}${m.hasAudio ? '' : ' (TTS)'}</button>
       <button class="btn alt" data-act="tr" data-id="${m.id}">🔊 ${l.playTr}</button>
       ${m.ack ? '' : `<button class="btn green" data-act="ack" data-id="${m.id}">${l.gotIt}</button>`}
       <button class="btn" data-act="reply" data-id="${m.id}">🎤 ${l.reply}</button></div>`
       : steps(m) + `<div class="row"><button class="btn wa tog" data-act="wa" data-id="${m.id}">💬 ${l.wa}</button></div>`}
+    <div class="row"><button class="btn red tog" data-act="msgdel" data-id="${m.id}">${l.delMsg}</button></div>
   </div>`;
 }
 function renderMsgs() {
@@ -608,23 +718,34 @@ function memCard(m, mine) {
   return `<div class="card"><div class="meta">${mine ? '' : esc(uname(o)) + ' · '}<span class="badge">${m.shared ? l.shared : l.private}</span></div>
     <div>${esc(m.text)}</div>${m.orig ? `<div class="orig">${esc(m.orig)}</div>` : ''}
     <div class="row"><button class="btn alt tog" data-act="memread" data-id="${m.id}">🔊 ${l.readAloud}</button>${m.hasAudio ? `<button class="btn alt tog" data-act="memplay" data-id="${m.id}">▶ ${l.play}</button>` : ''}
-    ${mine ? `<button class="btn alt tog" data-act="memshare" data-id="${m.id}">${m.shared ? l.makePrivate : l.makeShared}</button><button class="btn red tog" data-act="memdel" data-id="${m.id}">${l.del}</button>` : ''}</div></div>`;
+    ${mine ? `<button class="btn alt tog" data-act="memedit" data-id="${m.id}">✎ ${l.editBtn}</button><button class="btn alt tog" data-act="memshare" data-id="${m.id}">${m.shared ? l.makePrivate : l.makeShared}</button><button class="btn red tog" data-act="memdel" data-id="${m.id}">${l.del}</button>` : ''}</div></div>`;
 }
 function renderMems() {
   const l = L();
   const mine = S.memories.filter(m => m.owner === S.me), fam = S.memories.filter(m => m.owner !== S.me && m.shared);
-  $('#tab-mems').innerHTML = `<h2>${l.mine}</h2>${mine.map(m => memCard(m, true)).join('') || `<div class="empty">${l.none}</div>`}<h2>${l.fams}</h2>${fam.map(m => memCard(m, false)).join('') || `<div class="empty">${l.none}</div>`}`;
+  $('#tab-mems').innerHTML = `<h2>${l.addMem}</h2><div class="card"><textarea class="f" id="mem-text" rows="2" placeholder="${esc(l.memPh)}"></textarea>
+    <label><input type="checkbox" id="mem-shared"> ${l.shareFam}</label>
+    <div class="row"><button class="btn alt" data-act="dictate" data-v="mem-text">🎤 ${l.dictate}</button><button class="btn" data-act="memadd">${l.saveBtn}</button></div></div><h2>${l.mine}</h2>${mine.map(m => memCard(m, true)).join('') || `<div class="empty">${l.none}</div>`}<h2>${l.fams}</h2>${fam.map(m => memCard(m, false)).join('') || `<div class="empty">${l.none}</div>`}`;
 }
 function remCard(r) {
-  const l = L(), who = r.who && user(r.who);
-  return `<div class="card"><div style="${r.done ? 'text-decoration:line-through;opacity:.6' : ''}">${who ? '<b>' + esc(uname(who)) + '</b>: ' : ''}${esc(r.text)}</div>
-    <div class="meta">${esc(r.when || '')}${r.dueAt ? ' · ' + new Date(r.dueAt).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</div>
-    <div class="row"><button class="btn ${r.done ? 'alt' : 'green'} tog" data-act="remdone" data-id="${r.id}">${r.done ? l.undo : l.done}</button><button class="btn red tog" data-act="remdel" data-id="${r.id}">${l.del}</button></div></div>`;
+  const l = L(), who = r.who && user(r.who), log = r.log || [], tk = log.filter(x => x.s === 'taken').length;
+  const rp = r.repeat === 'daily' ? ' · 🔁 ' + l.rDaily : r.repeat === 'weekly' ? ' · 🔁 ' + l.rWeekly : '';
+  return `<div class="card"><div style="${r.done ? 'text-decoration:line-through;opacity:.6' : ''}">${r.med ? '💊 ' : ''}${who ? '<b>' + esc(uname(who)) + '</b>: ' : ''}${esc(r.text)}</div>
+    <div class="meta">${esc(r.when || '')}${r.dueAt ? ' · ' + new Date(r.dueAt).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ''}${rp}${tk ? ' · ' + l.takenCount(tk) : ''}</div>
+    <div class="row"><button class="btn ${r.done ? 'alt' : 'green'} tog" data-act="remdone" data-id="${r.id}">${r.done ? l.undo : l.done}</button>
+    ${r.dueAt && !r.done ? `<button class="btn alt tog" data-act="remsnooze" data-id="${r.id}">⏰ ${l.snooze}</button>` : ''}
+    <button class="btn red tog" data-act="remdel" data-id="${r.id}">${l.del}</button></div></div>`;
 }
 function renderRems() {
-  const l = L(), mine = S.reminders.filter(r => r.owner === S.me).sort((a, b) => (a.done - b.done) || b.t - a.t);
-  const sec = (title, kind) => { const xs = mine.filter(r => r.kind === kind); return `<h2>${title}</h2>${xs.map(remCard).join('') || `<div class="empty">${l.none}</div>`}`; };
-  $('#tab-rems').innerHTML = sec(l.rems, 'reminder') + sec(l.comms, 'commitment') + sec(l.tasks, 'task');
+  const l = L(), mine = S.reminders.filter(r => r.owner === S.me).sort((a, b) => (a.done - b.done) || (a.dueAt || 9e15) - (b.dueAt || 9e15));
+  const sec = (title, f) => { const xs = mine.filter(f); return `<h2>${title}</h2>${xs.map(remCard).join('') || `<div class="empty">${l.none}</div>`}`; };
+  const d = new Date(Date.now() + 3600000); d.setMinutes(0, 0, 0); const dv = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  $('#tab-rems').innerHTML = `<h2>${l.addRem}</h2><div class="card"><input class="f" id="rem-text" placeholder="${esc(l.remPh)}">
+    <div class="meta">${l.kind}</div><select class="f" id="rem-kind"><option value="reminder">${l.kRem}</option><option value="med">💊 ${l.kMed}</option><option value="task">${l.kTask}</option></select>
+    <div class="meta">${l.when}</div><input class="f" id="rem-when" type="datetime-local" value="${dv}">
+    <div class="meta">${l.repeat}</div><select class="f" id="rem-rep"><option value="">${l.rOnce}</option><option value="daily">${l.rDaily}</option><option value="weekly">${l.rWeekly}</option></select>
+    <div class="row"><button class="btn alt" data-act="dictate" data-v="rem-text">🎤 ${l.dictate}</button><button class="btn" data-act="remadd">${l.saveBtn}</button></div></div>`
+    + sec(l.meds, r => r.kind === 'reminder' && r.med) + sec(l.rems, r => r.kind === 'reminder' && !r.med) + sec(l.comms, r => r.kind === 'commitment') + sec(l.tasks, r => r.kind === 'task');
 }
 function voiceOptions() {
   const code = S.ui, all = voices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code.slice(0, 2)));
@@ -637,12 +758,16 @@ function renderFam() {
   <div class="card"><div class="meta">${l.code} <span class="badge sim">${l.simB}</span></div><b style="font-size:26px;letter-spacing:2px">${esc(S.group.code)}</b>
     <div class="row"><button class="btn" data-act="invite">📤 ${l.shareInvite}</button></div></div>
   <h2>${l.members}</h2>
-  ${S.users.map(u => `<div class="card"><b>${esc(uname(u))}</b> · ${esc(urel(u))}
+  ${S.users.map(u => { const ph = (u.phone || '').replace(/[^\d+]/g, ''), wa = ph.replace(/\D/g, '');
+    return `<div class="card"><b>${esc(uname(u))}</b> · ${esc(urel(u))}<div class="meta">${l.lastOk}: ${u.lastOk ? new Date(u.lastOk).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : l.never}</div>
     <div class="row"><label class="meta" style="margin:0">${l.prefLang}</label>
-    <select class="f" data-act="ulang" data-id="${u.id}" style="width:auto">${langOptions(u.lang)}</select></div></div>`).join('')}
+    <select class="f" data-act="ulang" data-id="${u.id}" style="width:auto">${langOptions(u.lang)}</select></div>
+    <input class="f" data-act="uphone" data-id="${u.id}" type="tel" placeholder="${esc(l.phone)}" value="${esc(u.phone || '')}">
+    <div class="row">${ph ? `<a class="btn green tog" href="tel:${esc(ph)}">📞 ${l.call}</a><a class="btn wa tog" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">💬 ${l.chat}</a>` : ''}
+    ${u.id !== S.me ? `<button class="btn red tog" data-act="rmmember" data-id="${u.id}">${l.removeMember}</button>` : ''}</div></div>`; }).join('')}
   <h2>${l.addMember}</h2><div class="card">
     <input class="f" id="nm-name" placeholder="${l.name}"><input class="f" id="nm-rel" placeholder="${l.rel}">
-    <select class="f" id="nm-lang">${langOptions('hi')}</select>
+    <input class="f" id="nm-phone" type="tel" placeholder="${esc(l.phone)}"><select class="f" id="nm-lang">${langOptions('hi')}</select>
     <button class="btn" data-act="addmember">${l.addBtn}</button></div>
   <h2>${l.newGroup}</h2><div class="card"><input class="f" id="g-name" placeholder="${l.groupName}"><button class="btn" data-act="newgroup">${l.create}</button></div>
   <h2>${l.joinGroup}</h2><div class="card"><input class="f" id="g-code" placeholder="${l.code}"><button class="btn" data-act="joingroup">${l.joinBtn}</button></div>
@@ -651,7 +776,7 @@ function renderFam() {
     <div class="meta">${l.voiceSpeed}: ${S.set.rate.toFixed(2)}×</div><input type="range" class="rng" id="rate" min="0.7" max="1.3" step="0.05" value="${S.set.rate}">
     <label><input type="checkbox" id="natural" ${S.set.natural ? 'checked' : ''}> ${l.natural}</label>
     <div class="meta" style="margin-top:12px">${l.voiceFor} (${lang(S.ui).n})</div><select class="f" id="voicesel">${voiceOptions()}</select>
-    <div class="row"><button class="btn alt" data-act="testvoice">🔊 ${l.tryVoice}</button></div>
+    <div class="row"><button class="btn alt" data-act="testvoice">🔊 ${l.tryVoice}</button><button class="btn alt" data-act="vcheck">🩺 ${l.checkVoices}</button></div><div id="vc"></div>
     <label style="display:block;margin-top:12px"><input type="checkbox" id="keepvoice" ${S.set.keepVoice ? 'checked' : ''}> ${l.keepVoice}</label></div>
   <div class="row"><button class="btn alt" data-act="export">⬇ ${l.exportData}</button><button class="btn red" data-act="wipe">${l.wipe}</button></div>`;
 }
@@ -659,7 +784,11 @@ function renderAbout() {
   const l = L();
   const rows = [
     ['Speech to text in 11 Indian languages', 1, 'Browser Web Speech API (Chrome/Edge/Android). Needs internet. Accuracy varies by language and accent.'],
-    ['Spoken replies', 1, 'Tries Google\'s online voice first (more natural), falls back to the best voice installed on the phone. The online voice uses an unofficial endpoint and may stop working.'],
+    ['Spoken replies in all 11 languages', 1, 'Neural voices from our own server route (/api/tts) for every language except Punjabi, then Google\'s online voice, then a phone voice only if the phone has one for that exact language. It never reads a language in a different language\'s voice. Use Family > Check voices to see what works on this phone.'],
+    ['Several instructions at once ("tell daughter to call me at 9 and tell son to bring medicines")', 1, 'Split into separate actions, confirmed once, then sent to each person in their own language.'],
+    ['Emergency alert and "I am fine today" check-in', 1, 'Built-in wording in all 11 languages, so it works even when online translation is down. Delivery to other phones is still simulated.'],
+    ['Add / edit / delete memories, reminders, medicines, tasks; remove members; delete messages', 1, 'Forms in each tab, with dictation. Medicine reminders repeat daily or weekly and, if not confirmed in 30 minutes, notify the family (simulated delivery).'],
+    ['Call and WhatsApp a relative', 1, 'Add a phone number on the Family tab; the buttons open the phone dialer and WhatsApp.'],
     ['Record & keep original voice (messages and memories)', 1, 'MediaRecorder; stored on this device. May not work alongside speech on some phones.'],
     ['Understanding (send / everyone / remember / forget / remind / promises / tasks / ask / digest / SOS)', 1, 'Rule-based phrases in English and Hindi. Other languages are translated to English first, then understood. Not an AI model.'],
     ['Translation between all 11 languages', 1, 'Live via public translation services; falls back to a few labelled demo phrases, then says "NOT translated".'],
@@ -679,7 +808,7 @@ function renderHome() {
   const l = L();
   if (!$('#reply').textContent) $('#reply').textContent = l.hello(uname(me()));
   $('#mic-label').textContent = listening ? l.listening : l.speak;
-  $('#t-type').textContent = l.type; $('#t-go').textContent = l.go; $('#sos').textContent = l.sosBtn;
+  $('#t-type').textContent = l.type; $('#t-go').textContent = l.go; $('#sos').textContent = l.sosBtn; $('#imok').textContent = l.imOk;
   $('#examples').innerHTML = l.ex.map(e => `<button data-ex="${esc(e)}">“${esc(e)}”</button>`).join('');
 }
 function render() {
@@ -715,6 +844,7 @@ document.addEventListener('click', e => {
   if (t.id === 'langclose') return $('#langmodal').hidden = true;
   if (t.dataset.setlang) return setLang(t.dataset.setlang);
   if (t.id === 'sos') return askSOS();
+  if (t.id === 'imok') return imOk();
   if (t.dataset.who) { S.me = t.dataset.who; S.ui = me().lang; S.pending = null; S.replyTarget = null; save(); $('#reply').textContent = ''; $('#heard').textContent = ''; tab = 'home'; render(); loadOverlay(S.ui); return speak(L().hello(uname(me()))); }
   if (t.dataset.tab) return setTab(t.dataset.tab);
   if (t.dataset.ex !== undefined) { lastAudioPromise = null; return handle(t.dataset.ex); }
@@ -734,17 +864,33 @@ document.addEventListener('click', e => {
   if (act === 'memplay' && mem) { stopSpeech(); const a = getAudio('mem_' + mem.id); if (a) new Audio(a).play(); }
   if (act === 'memshare' && mem) { mem.shared = !mem.shared; save(); renderMems(); }
   if (act === 'memdel' && mem) { S.memories = S.memories.filter(y => y.id !== id); save(); renderMems(); }
+  if (act === 'msgdel' && m) { S.messages = S.messages.filter(y => y.id !== id); try { localStorage.removeItem('apno_a_' + id); } catch (e) {} save(); render(); }
+  if (act === 'memadd') { const v = $('#mem-text').value.trim(); if (!v) return toast(L().fillText); S.memories.push({ id: rid(), owner: S.me, text: v, lang: S.ui, shared: $('#mem-shared').checked, t: nowTs() }); save(); renderMems(); toast('✓'); }
+  if (act === 'memedit' && mem) { const v = window.prompt(L().editAsk, mem.text); if (v && v.trim()) { mem.text = v.trim(); mem.orig = null; save(); renderMems(); } }
+  if (act === 'dictate') dictate(t.dataset.v);
+  if (act === 'remadd') {
+    const v = $('#rem-text').value.trim(); if (!v) return toast(L().fillText);
+    const k = $('#rem-kind').value, w = $('#rem-when').value, dueAt = w ? new Date(w).getTime() : null;
+    S.reminders.push({ id: rid(), owner: S.me, kind: k === 'task' ? 'task' : 'reminder', med: k === 'med', text: v, when: '', dueAt: k === 'task' ? null : dueAt, repeat: $('#rem-rep').value, done: false, fired: false, log: [], t: nowTs() });
+    save(); renderRems(); toast('✓');
+  }
+  if (act === 'remsnooze') { const x = S.reminders.find(y => y.id === id); if (x) { x.dueAt = nowTs() + 600000; x.fired = false; x.awaiting = null; save(); renderRems(); toast('⏰ +10'); } }
+  if (act === 'rmmember') { const u = user(id); if (u && u.id !== S.me) { S.users = S.users.filter(y => y.id !== id); S.messages = S.messages.filter(y => y.from !== id && y.to !== id); save(); render(); } }
+  if (act === 'imok') imOk();
+  if (act === 'medtaken' || act === 'medsnooze') { medAnswer(id, act === 'medtaken'); }
   if (act === 'remdone') { const x = S.reminders.find(y => y.id === id); x.done = !x.done; save(); renderRems(); }
   if (act === 'remdel') { S.reminders = S.reminders.filter(y => y.id !== id); save(); renderRems(); }
   if (act === 'scale') { S.set.scale = +t.dataset.v; save(); render(); }
-  if (act === 'testvoice') speak(({ hi: 'नमस्ते, मैं आपकी आवाज़ हूँ।' })[S.ui] || 'Hello, this is how I sound.', S.ui);
+  if (act === 'testvoice') speak(SAMPLE[S.ui], S.ui);
+  if (act === 'vcheck') voiceCheck();
+  if (act === 'sample') speak(SAMPLE[t.dataset.v], t.dataset.v);
   if (act === 'invite') {
     const text = `Join our family on APNO KI AAWAAZ. Group code: ${S.group.code}\n${location.href}`;
     if (navigator.share) navigator.share({ title: 'APNO KI AAWAAZ', text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
   }
   if (act === 'addmember') {
     const n = $('#nm-name').value.trim(), r = $('#nm-rel').value.trim() || 'Family'; if (!n) return;
-    S.users.push({ id: rid(), name: { en: n, hi: n }, rel: { en: r, hi: r }, lang: $('#nm-lang').value, names: [n.toLowerCase(), r.toLowerCase()] });
+    S.users.push({ id: rid(), name: { en: n, hi: n }, rel: { en: r, hi: r }, lang: $('#nm-lang').value, phone: $('#nm-phone').value.trim(), names: [n.toLowerCase(), r.toLowerCase()] });
     save(); render(); toast(L().invited(n));
   }
   if (act === 'newgroup') { const n = $('#g-name').value.trim(); if (!n) return; S.group = { name: n, code: n.slice(0, 6).toUpperCase().replace(/\s/g, '') + '-' + Math.floor(1000 + Math.random() * 9000) }; save(); render(); }
@@ -760,6 +906,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset && t.dataset.act === 'uphone') { user(t.dataset.id).phone = t.value.trim(); save(); renderFam(); }
   if (t.dataset && t.dataset.act === 'ulang') { user(t.dataset.id).lang = t.value; if (t.dataset.id === S.me) { S.ui = t.value; loadOverlay(t.value); } save(); render(); }
   if (t.id === 'keepvoice') { S.set.keepVoice = t.checked; save(); }
   if (t.id === 'natural') { S.set.natural = t.checked; save(); }
@@ -768,13 +915,47 @@ document.addEventListener('change', e => {
 });
 $('#typeform').addEventListener('submit', e => { e.preventDefault(); const v = $('#typeinput').value; $('#typeinput').value = ''; $('#heard').textContent = '“' + v + '”'; lastAudioPromise = null; handle(v); });
 
-/* reminder / promise alarms (while the app is open) */
+function dictate(fieldId) {
+  const f = $('#' + fieldId); if (!f) return;
+  if (!SR) return toast(L().noSpeech);
+  const r = new SR(); r.lang = lang(S.ui).sr; r.interimResults = false; toast(L().listenNow);
+  r.onresult = e => { f.value = (f.value ? f.value + ' ' : '') + e.results[0][0].transcript; };
+  r.onerror = () => toast(L().micDenied);
+  try { r.start(); } catch (e) {}
+}
+function medAnswer(id, taken) {
+  const r = S.reminders.find(x => x.id === id); if (!r) return;
+  if (taken) { (r.log = r.log || []).push({ s: 'taken', t: nowTs() }); r.awaiting = null; if (!r.repeat) r.done = true; }
+  else { r.dueAt = nowTs() + 600000; r.fired = false; r.awaiting = null; }
+  save(); $('#reply').textContent = ''; render();
+}
+function advance(r) {                                // recurring reminders roll forward to the next future slot
+  const step = r.repeat === 'weekly' ? 7 * 864e5 : 864e5;
+  while (r.dueAt <= nowTs()) r.dueAt += step;
+  r.fired = false;
+}
+async function alertFamilyMissed(r) {
+  const owner = user(r.owner); if (!owner) return;
+  for (const to of S.users.filter(u => u.id !== owner.id)) {
+    const body = T.en.medAlert(uname(owner, 'en'), r.text), tr = await translate(body, 'en', to.lang);
+    S.messages.push({ id: rid(), from: owner.id, to: to.id, lang: 'en', text: body, orig: null, tr: tr.text, trSrc: tr.src, hasAudio: false, urgent: true, t: nowTs(), delivered: nowTs(), heard: null, ack: null });
+  }
+  save(); if (tab === 'msgs') renderMsgs(); render();
+}
+/* reminder / medicine / promise alarms (while the app is open) */
 setInterval(() => {
   S.reminders.forEach(r => {
-    if (!r.done && !r.fired && r.dueAt && r.dueAt <= nowTs() && r.owner === S.me) {
-      r.fired = true; save();
-      const m = r.kind === 'commitment' ? (r.who && user(r.who) ? uname(user(r.who)) + ': ' : '') + r.text : L().remNow(r.text);
-      toast('⏰ ' + m); speak(m, native(S.ui) ? S.ui : 'en'); if (tab === 'rems') renderRems();
+    if (r.done) return;
+    if (!r.fired && r.dueAt && r.dueAt <= nowTs() && r.owner === S.me) {
+      r.fired = true; r.awaiting = r.med ? nowTs() : null;
+      const m = r.kind === 'commitment' ? (r.who && user(r.who) ? uname(user(r.who)) + ': ' : '') + r.text : r.med ? L().medDue(r.text) : L().remNow(r.text);
+      if (r.repeat) { const keep = r.awaiting; advance(r); r.fired = false; r.nextOf = r.dueAt; r.awaiting = keep; }
+      save(); toast('⏰ ' + m); if (needsTr(S.ui)) translate(m, 'en', S.ui).then(x => speak(x.src === 'live' ? x.text : m, x.src === 'live' ? S.ui : 'en')); else speak(m, S.ui);
+      if (r.med) { $('#reply').innerHTML = esc(m) + '<div class="row"><button class="btn green" data-act="medtaken" data-id="' + r.id + '">' + esc(L().taken) + '</button><button class="btn alt" data-act="medsnooze" data-id="' + r.id + '">' + esc(L().snooze) + '</button></div>'; }
+      if (tab === 'rems') renderRems();
+    }
+    if (r.med && r.awaiting && nowTs() - r.awaiting > 30 * 60000) {   // not confirmed within 30 minutes: tell the family
+      (r.log = r.log || []).push({ s: 'missed', t: nowTs() }); r.awaiting = null; save(); alertFamilyMissed(r);
     }
   });
 }, 4000);
