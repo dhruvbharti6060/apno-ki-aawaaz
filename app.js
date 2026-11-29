@@ -32,7 +32,7 @@ const T = {
     remNow: m => `Reminder: ${m}`,
     inbox: 'Inbox', sentbox: 'Sent', none: 'Nothing here yet.',
     playOrig: 'Original voice', playTr: 'Hear in my language', gotIt: 'Got it ✓', reply: 'Reply by voice',
-    from: 'From', to: 'To', original: 'Original', translated: 'Translated', live: 'live translation', sim: 'simulated translation',
+    from: 'From', to: 'To', original: 'Original', translated: 'Translated', live: 'live translation', sim: 'simulated translation', miss: 'NOT translated', retry: 'Translate again', trFail: 'Translation is unavailable right now. Playing the original message instead.',
     stepSent: 'Sent', stepDel: 'Delivered', stepHeard: 'Heard', stepAck: 'Acknowledged',
     private: 'Private', shared: 'Shared with family', makeShared: 'Share', makePrivate: 'Make private', del: 'Delete',
     mine: 'My memories', fams: 'Shared by family', mems: 'Saved memories', rems: 'My reminders', done: 'Done', undo: 'Undo',
@@ -67,7 +67,7 @@ const T = {
     remNow: m => `रिमाइंडर: ${m}`,
     inbox: 'आए हुए', sentbox: 'भेजे हुए', none: 'अभी कुछ नहीं है।',
     playOrig: 'असली आवाज़', playTr: 'मेरी भाषा में सुनें', gotIt: 'समझ गया ✓', reply: 'बोलकर जवाब दें',
-    from: 'से', to: 'को', original: 'मूल', translated: 'अनुवाद', live: 'लाइव अनुवाद', sim: 'नमूना अनुवाद',
+    from: 'से', to: 'को', original: 'मूल', translated: 'अनुवाद', live: 'लाइव अनुवाद', sim: 'नमूना अनुवाद', miss: 'अनुवाद नहीं हुआ', retry: 'फिर से अनुवाद करें', trFail: 'अभी अनुवाद नहीं हो पा रहा। मूल संदेश सुना रहा हूँ।',
     stepSent: 'भेजा', stepDel: 'पहुँचा', stepHeard: 'सुना', stepAck: 'समझा',
     private: 'निजी', shared: 'परिवार के साथ', makeShared: 'साझा करें', makePrivate: 'निजी करें', del: 'मिटाएँ',
     mine: 'मेरी यादें', fams: 'परिवार ने साझा किया', mems: 'सहेजी हुई यादें', rems: 'मेरे रिमाइंडर', done: 'हो गया', undo: 'वापस',
@@ -139,26 +139,44 @@ function speak(text, lang) {
 function say(text, lang) { $('#reply').textContent = text; speak(text, lang); }
 
 /* ---------- translation (live API with simulated fallback) ---------- */
-const DEMO_DICT = {
-  'i need him to call me this sunday': { hi: 'मुझे चाहिए कि वह इस रविवार मुझे फ़ोन करे' },
-  'i need you to call me this sunday': { hi: 'मुझे चाहिए कि तुम इस रविवार मुझे फ़ोन करो' },
-  'इस रविवार मुझे फ़ोन करे': { en: 'Please call me this Sunday' },
-  'इस रविवार मुझे फ़ोन करो': { en: 'Please call me this Sunday' },
-  'yes i will call on sunday': { hi: 'हाँ, मैं रविवार को फ़ोन करूँगा' },
-  'हाँ मैं रविवार को फ़ोन करूँगा': { en: 'Yes, I will call on Sunday' }
-};
+const norm = s => s.toLowerCase().replace(/\u093c/g, '').replace(/[.!?।,]+/g, ' ').replace(/\s+/g, ' ').trim();
+async function fetchJSON(url) {
+  const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw new Error('http'); return await r.json(); }
+  finally { clearTimeout(tm); }
+}
+/* tiny offline demo rules, used only if every live provider fails (labelled "simulated") */
+function demoTranslate(text, to) {
+  const n = norm(text);
+  if (to === 'en') {
+    if (/(फोन|कॉल)/.test(n) && /(रविवार|संडे)/.test(n)) return 'Please call me this Sunday';
+    if (/(फोन|कॉल)/.test(n)) return 'Please call me';
+    if (/दवाई/.test(n)) return 'Please take your medicine';
+    if (/खाना/.test(n)) return 'Please eat your meal';
+    if (/(हाँ|हां)/.test(n) && /रविवार/.test(n)) return 'Yes, I will call on Sunday';
+  } else if (to === 'hi') {
+    if (/call/.test(n) && /sunday/.test(n) && /(i will|i ll)/.test(n)) return 'हाँ, मैं रविवार को फ़ोन करूँगा';
+    if (/call/.test(n) && /sunday/.test(n)) return 'इस रविवार मुझे फ़ोन करना';
+    if (/call/.test(n)) return 'मुझे फ़ोन करना';
+    if (/medicine/.test(n)) return 'अपनी दवाई ले लेना';
+  }
+  return null;
+}
 async function translate(text, from, to) {
   if (from === to) return { text, src: 'same' };
-  try {
-    const ctl = new AbortController(); const to4 = setTimeout(() => ctl.abort(), 4500);
-    const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text) + '&langpair=' + from + '|' + to, { signal: ctl.signal });
-    clearTimeout(to4);
-    const j = await r.json();
+  const q = encodeURIComponent(text);
+  try { // provider 1: Google translate (public endpoint)
+    const j = await fetchJSON('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + from + '&tl=' + to + '&dt=t&q=' + q);
+    const out = (j[0] || []).map(x => x[0]).join('').trim();
+    if (out && norm(out) !== norm(text)) return { text: out, src: 'live' };
+  } catch (e) { /* next */ }
+  try { // provider 2: MyMemory
+    const j = await fetchJSON('https://api.mymemory.translated.net/get?q=' + q + '&langpair=' + from + '|' + to);
     const tt = j && j.responseData && j.responseData.translatedText;
-    if (tt && r.ok && !/MYMEMORY WARNING|INVALID/i.test(tt)) return { text: tt, src: 'live' };
-  } catch (e) { /* fall through */ }
-  const k = text.toLowerCase().replace(/[.!?।]+$/g, '').trim();
-  if (DEMO_DICT[k] && DEMO_DICT[k][to]) return { text: DEMO_DICT[k][to], src: 'sim' };
+    if (tt && !/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(tt) && norm(tt) !== norm(text)) return { text: tt, src: 'live' };
+  } catch (e) { /* next */ }
+  const d = demoTranslate(text, to);
+  if (d) return { text: d, src: 'sim' };
   return { text: text, src: 'sim-miss' };
 }
 
@@ -383,6 +401,10 @@ function toggleMic() {
 /* ---------- views ---------- */
 let tab = 'home';
 function setTab(t) { tab = t; render(); }
+async function retranslate(m) {
+  const r = await translate(m.text, m.lang, user(m.to).lang);
+  m.tr = r.text; m.trSrc = r.src; save();
+}
 function steps(m) {
   const l = L();
   const st = (on, txt, ts) => `<span class="${on ? 'done' : ''}">${on ? '✓ ' : ''}${esc(txt)}${on && ts ? ' ' + ago(ts) : ''}</span>`;
@@ -391,11 +413,11 @@ function steps(m) {
 function msgCard(m, incoming) {
   const l = L(), other = user(incoming ? m.from : m.to), meU = me();
   const showTr = m.lang !== (incoming ? meU.lang : other.lang);
-  const trLabel = m.trSrc === 'live' ? l.live : l.sim;
+  const trLabel = m.trSrc === 'live' ? l.live : m.trSrc === 'sim-miss' ? l.miss : l.sim;
   return `<div class="card">
     <div class="meta">${incoming ? l.from : l.to} <b>${esc(uname(other))}</b> · ${ago(m.t)}</div>
     <div>${esc(incoming ? m.tr : m.text)}</div>
-    ${showTr || incoming ? `<div class="orig">${l.original}: ${esc(m.text)} ${m.lang !== meU.lang && incoming ? `<span class="badge ${m.trSrc === 'live' ? 'real' : 'sim'}">${trLabel}</span>` : ''}</div>` : ''}
+    ${showTr || incoming ? `<div class="orig">${l.original}: ${esc(m.text)} ${m.lang !== meU.lang && incoming ? `<span class="badge ${m.trSrc === 'live' ? 'real' : 'sim'}">${trLabel}</span>${m.trSrc === 'sim-miss' ? `<button class="btn alt tog" data-act="retr" data-id="${m.id}">${l.retry}</button>` : ''}` : ''}</div>` : ''}
     ${incoming ? `<div class="row">
       <button class="btn alt" data-act="orig" data-id="${m.id}">▶ ${l.playOrig}${m.hasAudio ? '' : ' (TTS)'}</button>
       <button class="btn alt" data-act="tr" data-id="${m.id}">🔊 ${l.playTr}</button>
@@ -498,7 +520,14 @@ document.addEventListener('click', e => {
     const a = getAudio(m.id);
     if (a) new Audio(a).play(); else speak(m.text, m.lang);
   }
-  if (act === 'tr' && m) { if (!m.heard) m.heard = nowTs(); save(); speak(m.tr, me().lang); }
+  if (act === 'retr' && m) { retranslate(m).then(() => renderMsgs()); }
+  if (act === 'tr' && m) {
+    if (!m.heard) m.heard = nowTs(); save();
+    (m.trSrc === 'sim-miss' ? retranslate(m) : Promise.resolve()).then(() => {
+      renderMsgs();
+      if (m.trSrc === 'sim-miss') { toast(L().trFail); speak(m.text, m.lang); } else speak(m.tr, me().lang);
+    });
+  }
   if (act === 'ack' && m) { if (!m.heard) m.heard = nowTs(); m.ack = nowTs(); save(); render(); toast('✓'); }
   if (act === 'reply' && m) { S.replyTarget = m.from; save(); setTab('home'); say(L().replyingTo(uname(user(m.from)))); }
   if (act === 'memshare') { const x = S.memories.find(y => y.id === id); x.shared = !x.shared; save(); renderMems(); }
