@@ -13,6 +13,22 @@ original voice, and tracks Sent → Delivered → Heard → Acknowledged. She ca
 - **No Docker:** serve this folder with any static server, e.g. `python3 -m http.server 8080`
 - Use **Chrome or Edge** (speech recognition needs it). The microphone needs HTTPS or localhost.
 
+## Features
+- **11 languages** for speech, spoken replies and translation: English, हिन्दी, বাংলা, தமிழ், తెలుగు, मराठी, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, اردو. Pick one with the 🌐 button; each family member has their own language.
+- **Voice messages** to one person or **"tell everyone"**, with confirm-before-send, translation into each receiver's language, and the original voice kept.
+- **Message tracking:** Sent, Delivered, Heard, Acknowledged. Ask "Did my son reply?".
+- **Send on WhatsApp** button on every sent message, and a share-invite button (uses the phone's real share sheet).
+- **Memories:** save by voice (private by default, or "share with family"), search by asking, **forget by voice**, keep the original voice of a story, read aloud, share/unshare, delete, export.
+- **Reminders, promise tracking** ("Rohan promised to call me on Sunday") and **tasks**; "What did I miss?" digest.
+- **SOS** button: confirm, then alerts the whole family (delivery simulated).
+- **Elder-friendly:** big mic, text size (3 steps), voice speed, choice of phone voice.
+- **Installable** (PWA) with offline shell; Docker image included.
+
+## Voices
+Spoken replies try Google's online voice first (more natural than phone voices), and fall back to the best installed phone voice
+(ranked: natural/neural/online voices first). Settings → Family tab lets you turn the online voice off, change speed and pick a phone voice.
+For the most natural sound on Android/Chrome, install Google's text-to-speech voices for the language.
+
 ## Try the demo (one phone, three people)
 1. Top bar: pick **Savitri** (Hindi). Tap the big mic: *"बेटे को बोलो कि इस रविवार मुझे फ़ोन करे"* → confirm.
 2. Switch to **Rohan** (English): Messages tab → play original voice / translated → *Got it ✓* → *Reply by voice*.
@@ -24,7 +40,7 @@ original voice, and tracks Sent → Delivered → Heard → Acknowledged. She ca
 ## What is real vs simulated
 | Real | Simulated |
 |---|---|
-| Speech to text (Hindi/English) and spoken replies, via browser APIs | Other family members' phones (you switch user on one device) |
+| Speech to text and spoken replies in 11 languages, via browser APIs and Google's public voice/translation endpoints | Other family members' phones (you switch user on one device) |
 | Recording and playback of the original voice message | Delivery over a network, SMS/WhatsApp alerts (shown as a toast) |
 | Intent understanding for send / remember / remind / ask / reply check (rule-based phrases, not an AI model) | Family invites and group codes |
 | Memory save, search, private/shared, delete | Login and accounts (3 sample accounts) |

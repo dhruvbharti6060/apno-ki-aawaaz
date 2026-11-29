@@ -3,9 +3,6 @@
 html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Noto Sans Devanagari","Segoe UI",sans-serif;font-size:20px;line-height:1.35}
 header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:3px solid var(--y);position:sticky;top:0;background:var(--bg);z-index:5}
 .brand{font-weight:800;letter-spacing:.5px;font-size:18px}.brand b{color:var(--y)}
-.lang{display:flex;gap:6px}
-.lang button{font:inherit;font-size:18px;font-weight:700;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);min-height:48px}
-.lang button.on{background:var(--y);color:#000;border-color:var(--y)}
 .who{display:flex;gap:8px;padding:10px 14px;overflow-x:auto}
 .who button{flex:1;min-width:96px;font:inherit;font-weight:700;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);min-height:56px}
 .who button small{display:block;font-weight:400;font-size:13px;opacity:.7}
@@ -46,3 +43,19 @@ nav button.on{color:var(--y)}
 .tog{font-size:15px;padding:8px 12px;min-height:44px}
 input.f,select.f{font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line);background:#000;color:#fff;width:100%;margin:6px 0}
 table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+
+.langbtn{font:inherit;font-size:18px;font-weight:700;padding:10px 14px;border-radius:12px;border:2px solid var(--y);background:var(--card);color:var(--fg);min-height:48px}
+.modal{position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.modal-box{background:#161616;border-top:4px solid var(--y);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:16px}
+.langgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.langgrid button{font:inherit;font-size:22px;font-weight:700;padding:16px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:#fff;min-height:64px}
+.langgrid button.on{background:var(--y);color:#000;border-color:var(--y)}
+.sos{width:100%;margin:6px 0;font-size:20px;min-height:56px}
+.card.urgent{border-left:8px solid var(--r);background:#2a1513}
+.btn.wa{background:#25d366;color:#000}
+.rng{width:100%;accent-color:var(--y);height:36px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.seg button{flex:1;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:#fff;min-height:48px}
+.seg button.on{background:var(--y);color:#000;border-color:var(--y)}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:#26334a;color:var(--b);margin-left:6px}

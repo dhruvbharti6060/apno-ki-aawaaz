@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <title>APNO KI AAWAAZ</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <div class="brand">APNO KI <b>AAWAAZ</b></div>
-  <div class="lang" role="group" aria-label="Language">
-    <button id="lang-hi" data-lang="hi">हिन्दी</button>
-    <button id="lang-en" data-lang="en">English</button>
-  </div>
+  <button id="langbtn" class="langbtn" aria-label="Choose language">🌐 <span id="langname"></span></button>
 </header>
 
 <section id="who" class="who"></section>
@@ -23,6 +23,7 @@
     <div id="reply" class="reply" aria-live="polite"></div>
     <button id="mic" class="mic" aria-label="Speak"><span class="mic-ico">🎤</span><span id="mic-label"></span></button>
     <div id="heard" class="heard"></div>
+    <button id="sos" class="btn red sos"></button>
     <details class="typebox"><summary id="t-type"></summary>
       <form id="typeform"><input id="typeinput" autocomplete="off"><button id="t-go"></button></form>
     </details>
@@ -44,6 +45,14 @@
   <button data-tab="fam"></button>
   <button data-tab="about"></button>
 </nav>
+
+<div id="langmodal" class="modal" hidden>
+  <div class="modal-box">
+    <h2 id="langtitle">Choose language</h2>
+    <div id="langgrid" class="langgrid"></div>
+    <button id="langclose" class="btn alt" style="width:100%;margin-top:12px">✕</button>
+  </div>
+</div>
 
 <div id="toast" class="toast" hidden></div>
 <script src="app.js"></script>
