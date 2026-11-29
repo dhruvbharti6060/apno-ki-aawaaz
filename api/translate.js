@@ -33,7 +33,37 @@ async function mymemory(text, from, to) {            // MyMemory accepts at most
   const outs = []; for (const g of groups) outs.push(await mm1(g.join('\n'), from, to));
   return outs.join('\n');
 }
-const PROVIDERS = [['gcloud', gcloud], ['google', gweb], ['mymemory', mymemory]];
+
+// Microsoft Edge translator: the free endpoint the Edge browser itself uses. No key; good Indic quality; all 11 languages.
+let edgeTok = null, edgeTokAt = 0;
+async function edgeToken() {
+  if (edgeTok && Date.now() - edgeTokAt < 8 * 60000) return edgeTok;
+  const r = await T(6000, fetch('https://edge.microsoft.com/translate/auth', { headers: { 'user-agent': 'Mozilla/5.0 Edg/124.0' } }));
+  if (!r.ok) throw new Error('edge auth ' + r.status);
+  edgeTok = (await r.text()).trim(); edgeTokAt = Date.now(); return edgeTok;
+}
+async function medge(text, from, to) {
+  const tok = await edgeToken();
+  const lines = text.split('\n');
+  const r = await T(9000, fetch('https://api-edge.cognitive.microsofttranslator.com/translate?api-version=3.0&from=' + from + '&to=' + to, { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify(lines.map(Text => ({ Text }))) }));
+  if (r.status === 401) edgeTok = null;
+  if (!r.ok) throw new Error('edge ' + r.status);
+  const j = await r.json(); if (!Array.isArray(j) || j.length !== lines.length) throw new Error('edge shape');
+  return j.map(x => x.translations[0].text).join('\n');
+}
+// Lingva: open-source Google front end; several public mirrors.
+async function lingva(text, from, to) {
+  let last;
+  for (const host of ['lingva.ml', 'lingva.lunar.icu', 'translate.plausibility.cloud']) {
+    try {
+      const r = await T(6000, fetch('https://' + host + '/api/v1/' + from + '/' + to + '/' + encodeURIComponent(text)));
+      if (!r.ok) throw new Error(host + ' ' + r.status);
+      const j = await r.json(); if (j && j.translation) return j.translation;
+    } catch (e) { last = e; }
+  }
+  throw last || new Error('lingva');
+}
+const PROVIDERS = [['gcloud', gcloud], ['edge', medge], ['google', gweb], ['lingva', lingva], ['mymemory', mymemory]];
 let googleDownUntil = 0;                              // Google's web endpoint answers 429 when it rate-limits us: skip it for a while
 async function run(text, from, to) {
   const errs = [];
