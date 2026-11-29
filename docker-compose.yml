@@ -1,4 +1,4 @@
 services:
   web:
     build: .
-    ports: ["8080:80"]
+    ports: ["3000:80"]
