@@ -63,7 +63,28 @@ async function lingva(text, from, to) {
   }
   throw last || new Error('lingva');
 }
-const PROVIDERS = [['gcloud', gcloud], ['edge', medge], ['google', gweb], ['lingva', lingva], ['mymemory', mymemory]];
+
+async function gclients5(text, from, to) {          // Google's Chrome-extension dictionary endpoint (different host, own quota)
+  const r = await T(8000, fetch('https://clients5.google.com/translate_a/t?client=dict-chrome-ex&dt=t&sl=' + from + '&tl=' + to + '&q=' + encodeURIComponent(text), { headers: { 'user-agent': 'Mozilla/5.0' } }));
+  if (!r.ok) throw new Error('clients5 ' + r.status);
+  const j = await r.json(); const o = Array.isArray(j) ? (Array.isArray(j[0]) ? j[0][0] : j[0]) : (j.sentences || []).map(x => x.trans).join('');
+  if (!o) throw new Error('empty'); return o;
+}
+async function gmobile(text, from, to) {           // Google's lightweight mobile page
+  const r = await T(8000, fetch('https://translate.google.com/m?sl=' + from + '&tl=' + to + '&q=' + encodeURIComponent(text), { headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 12) Chrome/124 Mobile' } }));
+  if (!r.ok) throw new Error('gmobile ' + r.status);
+  const h = await r.text(), m = h.match(/class="result-container">([\s\S]*?)<\/div>/); if (!m) throw new Error('no result');
+  return m[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+}
+async function lingva2(text, from, to) {
+  let last;
+  for (const host of ['lingva.thedaviddelta.com', 'lingva.garudalinux.org', 'translate.projectsegfau.lt', 'lingva.perennialte.ch']) {
+    try { const r = await T(6000, fetch('https://' + host + '/api/v1/' + from + '/' + to + '/' + encodeURIComponent(text))); if (!r.ok) throw new Error(host + ' ' + r.status); const j = await r.json(); if (j && j.translation) return j.translation; }
+    catch (e) { last = e; }
+  }
+  throw last || new Error('lingva2');
+}
+const PROVIDERS = [['gcloud', gcloud], ['edge', medge], ['google', gweb], ['clients5', gclients5], ['gmobile', gmobile], ['lingva', lingva], ['lingva2', lingva2], ['mymemory', mymemory]];
 let googleDownUntil = 0;                              // Google's web endpoint answers 429 when it rate-limits us: skip it for a while
 async function run(text, from, to) {
   const errs = [];
