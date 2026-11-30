@@ -421,12 +421,13 @@ async function speak(text, code) {
   }
   if (token === speechToken) toast(L().noVoice(lang(code).n));
 }
+let speaking = Promise.resolve(), answerRec = null;
 async function say(text, opts) {                    // text is in the UI language for en/hi, English otherwise
   opts = opts || {}; const code = opts.lang || S.ui;
   $('#reply').textContent = text;
   let out = text, spoken = needsTr(code) && !opts.noTr ? 'en' : code;
   if (!opts.noTr && needsTr(code)) { const r = await translate(text, 'en', code); if (r.src === 'live') { out = r.text; spoken = code; } $('#reply').textContent = out; }
-  speak(out, spoken);
+  speaking = speak(out, spoken);
   return out;
 }
 async function voiceCheck() {
@@ -496,8 +497,8 @@ function parse(raw, noSplit) {
   const text = raw.trim().replace(/[?!।.]+$/g, '').trim();
   const lo = text.toLowerCase();
   if (S.pending) {
-    if (/^(yes|yeah|yep|ok|okay|send|send it|sure|haan|han|हाँ|हां|जी|ठीक|ठीक है|भेज दो|भेजो)/i.test(lo)) return { type: 'confirmYes' };
-    if (/^(no|nope|cancel|stop|नहीं|नही|रुको|मत|रद्द)/i.test(lo)) return { type: 'confirmNo' };
+    if (/^(yes|yeah|yep|yup|ok|okay|send|send it|sure|confirm|go ahead|do it|please do|haan|han|ha|ji|bilkul|theek|हाँ|हां|हा|जी|जी हाँ|जी हां|बिल्कुल|ठीक|भेज|कर दो|कर दीजिए|करो|चलो|हाँ जी|हां जी)/i.test(lo)) return { type: 'confirmYes' };
+    if (/^(no|nope|nah|cancel|stop|don'?t|nahi|na|नहीं|नही|ना|रुको|मत|रद्द|रहने दो|छोड़|कैंसल|बंद)/i.test(lo)) return { type: 'confirmNo' };
   }
   if (S.replyTarget) return { type: 'send', to: S.replyTarget === 'all' ? 'all' : user(S.replyTarget), body: text };
   if (!noSplit && !/^(emergency|sos|help me)/i.test(lo)) { const b = splitBatch(text); if (b) return b; }
@@ -571,7 +572,7 @@ async function handle(raw) {
     case 'send': {
       const to = p.to;
       if (!to) { S.replyTarget = null; save(); return say(l.noUser); }
-      if (!p.body) { S.replyTarget = to === 'all' ? 'all' : to.id; save(); return say(l.whatSay(to === 'all' ? (S.ui === 'hi' ? 'सबको' : 'everyone') : uname(to))); }
+      if (!p.body) { S.replyTarget = to === 'all' ? 'all' : to.id; save(); const q = say(l.whatSay(to === 'all' ? (S.ui === 'hi' ? 'सबको' : 'everyone') : uname(to))); listenAnswer(); return q; }
       S.replyTarget = null;
       S.pending = { kind: 'send', to: to === 'all' ? 'all' : to.id, body: p.body, lang: srcLang, orig: raw !== text ? raw : null };
       pendingAudio = lastAudioPromise; lastAudioPromise = null; save();
@@ -588,6 +589,7 @@ async function handle(raw) {
       S.pending = { kind: 'send', lang: srcLang, items: p.items }; save(); return doSend();
     }
     case 'unclear': return say(l.noUnderstand);
+    case 'rsvp': { const m = [...S.messages].reverse().find(x => x.to === S.me && x.ev); if (!m) return say(l.noUnderstand); await quickMsg(m.from, p.yes ? 'rsvpYes' : 'rsvpNo'); return say(l.au.replied); }
     case 'status': return say(statusFor(p.who));
     case 'briefing': return myDay();
     case 'location': return shareLocation();
@@ -634,11 +636,28 @@ async function handle(raw) {
     default: return answer(p.q, text);
   }
 }
+function stopAnswer() { if (answerRec) { const r = answerRec; answerRec = null; r.onend = r.onresult = null; try { r.abort(); } catch (e) {} } }
 function askConfirm(msg) {
-  const l = L();
+  stopAnswer(); const l = L();
   $('#reply').innerHTML = esc(msg) + '<div class="row"><button class="btn green" id="c-yes">' + esc(l.yes) + '</button><button class="btn alt" id="c-no">' + esc(l.cancel) + '</button></div>';
-  $('#c-yes').onclick = doConfirm; $('#c-no').onclick = () => { S.pending = null; pendingAudio = null; save(); say(l.cancelled); };
-  if (needsTr(S.ui)) translate(msg, 'en', S.ui).then(r => speak(r.src === 'live' ? r.text : msg, r.src === 'live' ? S.ui : 'en')); else speak(msg);
+  $('#c-yes').onclick = () => { stopAnswer(); doConfirm(); }; $('#c-no').onclick = () => { stopAnswer(); S.pending = null; pendingAudio = null; save(); say(l.cancelled); };
+  speaking = needsTr(S.ui) ? translate(msg, 'en', S.ui).then(r => speak(r.src === 'live' ? r.text : msg, r.src === 'live' ? S.ui : 'en')) : speak(msg);
+  listenAnswer();
+}
+function listenAnswer() {                           // after a question the phone listens once for the answer, so voice and taps both work
+  if (!SR) return;
+  const mark = S.pending ? 'p' : S.replyTarget || '';
+  Promise.race([Promise.resolve(speaking).catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => {
+    if (listening || answerRec || (S.pending ? 'p' : S.replyTarget || '') !== mark || !mark) return;
+    try {
+      const r = answerRec = new SR(); r.lang = lang(S.ui).sr; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1;
+      let got = '';
+      r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join(' ').trim(); };
+      r.onend = () => { answerRec = null; $('#mic-label').textContent = L().speak; if (got) { $('#heard').textContent = '“' + got + '”'; handle(got); } };
+      r.onerror = () => { answerRec = null; $('#mic-label').textContent = L().speak; };
+      r.start(); $('#mic-label').textContent = '🎤 …'; setTimeout(() => { try { r.stop(); } catch (e) {} }, 9000);
+    } catch (e) { answerRec = null; }
+  });
 }
 function askSOS() {
   S.pending = { kind: 'send', to: 'all', builtin: 'sos', urgent: true }; save();
@@ -693,6 +712,7 @@ async function understand(raw) {
 function fromActions(a) {
   const U = id => id === 'all' ? 'all' : user(id) || null, single = a.length === 1 ? a[0] : null;
   if (single && ['listRem', 'listPend', 'digest', 'listMem', 'readMsgs', 'sos'].includes(single.type)) return { type: single.type };
+  if (single && single.type === 'rsvp') return { type: 'rsvp', yes: single.answer !== 'no' };
   if (single && ['briefing', 'location'].includes(single.type)) return { type: single.type };
   if (single && single.type === 'status') return { type: 'status', who: single.who || null };
   if (single && single.type === 'replyCheck') return { type: 'replyCheck', who: user(single.who), statusOnly: single.statusOnly };
@@ -874,7 +894,7 @@ function finishMic() {
 function toggleMic() {
   if (listening) { if (micPaused) { userStop = true; micPaused = false; return finishMic(); } userStop = true; try { rec && rec.stop(); } catch (e) { finishMic(); } return; }
   if (!SR) { say(L().noSpeech); $('.typebox').open = true; return; }
-  stopSpeech();
+  stopSpeech(); if (answerRec) { try { answerRec.abort(); } catch (e) {} answerRec = null; }
   committed = ''; userStop = false; micPaused = false; micFatal = false; quickEnds = 0; $('#heard').textContent = '';
   try { startSession(); } catch (e) { setMic(false); say(L().didntGet); return; }
   setMic(true); if (S.set.keepVoice) startRecorder();
