@@ -87,15 +87,31 @@ async function lingva2(text, from, to) {
 
 // Groq (LLM translation, fast). Key comes only from the GROQ_API_KEY environment variable; it is never in the code.
 const NAMES = { en: 'English', hi: 'Hindi', bn: 'Bengali', ta: 'Tamil', te: 'Telugu', mr: 'Marathi', gu: 'Gujarati', kn: 'Kannada', ml: 'Malayalam', pa: 'Punjabi (Gurmukhi script)', ur: 'Urdu' };
+let groqModel = null;
+const GROQ_PREFER = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'meta-llama/llama-4-maverick-17b-128e-instruct', 'qwen/qwen3-32b', 'meta-llama/llama-4-scout-17b-16e-instruct', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
+async function groqModels() {
+  const r = await T(8000, fetch('https://api.groq.com/openai/v1/models', { headers: { authorization: 'Bearer ' + process.env.GROQ_API_KEY } }));
+  if (!r.ok) throw new Error('groq models ' + r.status);
+  return ((await r.json()).data || []).map(m => m.id);
+}
+async function pickGroqModel() {                    // models get retired; choose one that exists right now
+  if (process.env.GROQ_MODEL) return process.env.GROQ_MODEL;
+  if (groqModel) return groqModel;
+  const ids = await groqModels();
+  groqModel = GROQ_PREFER.find(m => ids.includes(m)) || ids.find(m => /llama|gpt-oss|qwen/.test(m) && !/guard|whisper|tts/.test(m));
+  if (!groqModel) throw new Error('no groq model');
+  return groqModel;
+}
 async function groq(text, from, to) {
   const k = process.env.GROQ_API_KEY; if (!k) throw new Error('no key');
+  const model = await pickGroqModel();
   const r = await T(12000, fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST', headers: { authorization: 'Bearer ' + k, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile', temperature: 0, max_tokens: 1500, messages: [
+    body: JSON.stringify({ model, temperature: 0, max_tokens: 1500, messages: [
       { role: 'system', content: 'You are a translation engine for family messages. Translate the user text from ' + NAMES[from] + ' to ' + NAMES[to] + ' in natural, polite, spoken style. Keep names, numbers and times unchanged. Keep the same number of lines. Output ONLY the translation, with no quotes, notes or explanations.' },
       { role: 'user', content: text }] })
   }));
-  if (!r.ok) throw new Error('groq ' + r.status);
+  if (!r.ok) { if (r.status === 404 || r.status === 400) groqModel = null; throw new Error('groq ' + r.status + ' (' + model + ')'); }
   const j = await r.json(), o = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
   if (!o) throw new Error('empty'); return o.trim().replace(/^["“]|["”]$/g, '');
 }
@@ -116,6 +132,7 @@ async function run(text, from, to) {
 module.exports = async (req, res) => {
   const q = req.query || {};
   res.setHeader('cache-control', 'no-store');
+  if (q.models && process.env.GROQ_API_KEY) { try { return res.status(200).json({ models: await groqModels() }); } catch (e) { return res.status(200).json({ error: e.message }); } }
   if (q.diag) {
     const out = {}; const phrase = 'Please call me this Sunday';
     await Promise.all(LANGS.filter(l => l !== 'en').map(async l => {
