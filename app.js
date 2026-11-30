@@ -259,7 +259,7 @@ async function loadOverlay(c) {
   const o = {}; pairs.forEach((p, i) => o[p[0]] = res[i]);
   OV[c] = o; try { localStorage.setItem('apno_ov_' + c, JSON.stringify(o)); } catch (e) {}
   delete Lcache[c]; delete Lcache[c + '*'];
-  if (S.ui === c) render();
+  if (S.ui === c) { render(); if ($('#auth') && !$('#auth').hidden) authForm($('#a-name') ? 'register' : 'login'); }
 }
 
 /* ---------- translation ---------- */
@@ -967,8 +967,9 @@ function openLang() {
   $('#langmodal').hidden = false;
 }
 function setLang(c) {
-  S.ui = c; me().lang = c; S.pending = null; S.replyTarget = null; save(); $('#reply').textContent = ''; $('#heard').textContent = '';
+  S.ui = c; if (me()) me().lang = c; S.pending = null; S.replyTarget = null; save(); $('#reply').textContent = ''; $('#heard').textContent = '';
   $('#langmodal').hidden = true; render(); loadOverlay(c);
+  if (!$('#auth').hidden) authForm($('#a-name') ? 'register' : 'login');
 }
 async function retranslate(m) { const r = await translate(m.text, m.lang, user(m.to).lang); m.tr = r.text; m.trSrc = r.src; save(); }
 
@@ -1171,7 +1172,8 @@ function authForm(mode, msg) {
   const a = L().au, h = x => esc(x);
   const demo = ['savitri', 'rohan', 'meera', 'arjun'].map(id => { const u = SEED_USERS.find(x => x.id === id); return `<button class="btn alt" data-auth="demo" data-u="${id}">${h(u.name.en)}<small> ${h(u.rel.en)}</small></button>`; }).join('');
   const reg = mode === 'register';
-  $('#auth').innerHTML = `<div class="authbox"><div class="brand big">APNO KI <b>AAWAAZ</b></div><p class="meta">${h(a.sub)}</p>
+  $('#auth').innerHTML = `<div class="authbox"><div class="authtop"><div class="brand big">APNO KI <b>AAWAAZ</b></div><button class="langbtn" data-auth="lang" aria-label="Choose language">🌐 ${h(lang(S.ui).n)}</button></div><p class="meta">${h(a.sub)}</p>
+    <div class="seg authtabs"><button data-auth="switch" data-v="login" class="${reg ? '' : 'on'}">${h(a.login)}</button><button data-auth="switch" data-v="register" class="${reg ? 'on' : ''}">${h(a.reg)}</button></div>
     <div class="authmsg" id="authmsg" aria-live="polite">${h(msg || '')}</div>
     ${reg ? `<input class="f" id="a-name" autocomplete="name" placeholder="${h(a.name)}">` : ''}
     <input class="f" id="a-user" autocomplete="username" autocapitalize="none" placeholder="${h(a.user)}">
@@ -1182,7 +1184,6 @@ function authForm(mode, msg) {
       <input class="f" id="a-fname" placeholder="${h(a.famName)}"><input class="f" id="a-code" placeholder="${h(a.code)}" hidden>
       <input class="f" id="a-phone" type="tel" placeholder="${h(a.phone)}">` : ''}
     <button class="btn" data-auth="${reg ? 'register' : 'login'}">${h(reg ? a.reg : a.login)}</button>
-    <button class="linkbtn" data-auth="switch" data-v="${reg ? 'login' : 'register'}">${h(reg ? a.toLogin : a.toReg)}</button>
     ${reg ? '' : `<h3>${h(a.demoH)}</h3><div class="demorow">${demo}</div><div class="meta">${h(a.demoN)}</div>`}
     <button class="linkbtn" data-auth="guest">${h(a.guest)}</button></div>`;
 }
@@ -1191,6 +1192,7 @@ async function authAct(t) {
   const a = L().au, v = id => ($('#' + id) ? $('#' + id).value.trim() : '');
   const k = t.dataset.auth;
   if (k === 'switch') return authForm(t.dataset.v);
+  if (k === 'lang') return openLang();
   if (k === 'guest') { S.guest = true; persist(); $('#auth').hidden = true; return render(); }
   if (k === 'fam') { const j = t.dataset.v === 'join'; $('#a-fnew').classList.toggle('on', !j); $('#a-fjoin').classList.toggle('on', j); $('#a-fname').hidden = j; $('#a-code').hidden = !j; return; }
   const msg = x => { $('#authmsg').textContent = x; };

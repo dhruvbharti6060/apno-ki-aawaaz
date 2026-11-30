@@ -122,3 +122,4 @@ nav button.on i{transform:translateY(-1px)}
 .fstrip{margin:8px 0}.fchips{display:flex;flex-wrap:wrap;gap:6px}
 .fchip{background:var(--card);border:1px solid var(--line,#8884);border-radius:999px;padding:5px 10px;font-size:.82rem}
 .fchip.good{border-color:#2e9e5b}.fchip.bad{border-color:#e0533d;background:#e0533d22}
+.authtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.authtabs{margin:4px 0}.authwrap{z-index:60}.modal{z-index:70}
