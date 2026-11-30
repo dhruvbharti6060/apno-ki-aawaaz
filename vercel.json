@@ -1,4 +1,24 @@
 {
-  "functions": { "api/tts.js": { "maxDuration": 30 }, "api/v1.js": { "maxDuration": 15 } },
-  "headers": [{ "source": "/(.*)", "headers": [{ "key": "Permissions-Policy", "value": "microphone=(self), geolocation=(self)" }] }]
+ "functions": {
+  "api/tts.js": {
+   "maxDuration": 30
+  },
+  "api/v1.js": {
+   "maxDuration": 15
+  }
+ },
+ "headers": [
+  {
+   "source": "/(.*)",
+   "headers": [
+    {
+     "key": "Permissions-Policy",
+     "value": "microphone=(self), geolocation=(self)"
+    }
+   ]
+  }
+ ],
+ "regions": [
+  "bom1"
+ ]
 }
