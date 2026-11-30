@@ -152,11 +152,9 @@ async function cloudflare(text, from, to) {
 const AI = [['groq', groq], ['mistral', mistral], ['llm7', llm7], ['cloudflare', cloudflare]];   // keyed providers, used in rotation
 const FREE = [['gcloud', gcloud], ['clients5', gclients5], ['mymemory', mymemory], ['google', gweb], ['gmobile', gmobile], ['lingva', lingva]];
 const PROVIDERS = [...AI, ...FREE];                                                           // used by the diagnostics
-let rr = 0;
-function chain() {                                  // round-robin over the AI providers that have a key, then the free ones
-  const have = AI.filter(([n]) => ({ groq: process.env.GROQ_API_KEY, mistral: process.env.MISTRAL_API_KEY, llm7: process.env.LLM7_API_KEY, cloudflare: process.env.CLOUDFLARE_API_TOKEN })[n]);
-  const k = have.length ? rr++ % have.length : 0;
-  return [...have.slice(k), ...have.slice(0, k), ...FREE];
+function chain() {                                  // Groq handles every language first; other keyed AI services and the free translators are only backups
+  const key = { groq: process.env.GROQ_API_KEY, mistral: process.env.MISTRAL_API_KEY, llm7: process.env.LLM7_API_KEY, cloudflare: process.env.CLOUDFLARE_API_TOKEN };
+  return [...AI.filter(([n]) => key[n]), ...FREE];
 }
 const downUntil = {};                              // Google's web endpoint answers 429 when it rate-limits us: skip it for a while
 async function run(text, from, to) {
