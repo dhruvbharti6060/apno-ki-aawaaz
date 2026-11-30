@@ -141,6 +141,45 @@ const SEED_USERS = [
   { id: 'arjun', name: { en: 'Arjun', hi: 'अर्जुन' }, rel: { en: 'Grandson', hi: 'पोता' }, lang: 'ta',
     names: ['arjun', 'grandson', 'पोता', 'अर्जुन', 'nephew'] }
 ];
+
+/* ---------- relations: one entry, all 11 languages, plus words people say when they mean this person ---------- */
+const LC = ['en', 'hi', 'bn', 'ta', 'te', 'mr', 'gu', 'kn', 'ml', 'pa', 'ur'];
+const R = (a, al) => { const o = {}; LC.forEach((c, i) => o[c] = a.split('|')[i]); o.al = al; return o; };
+const RELS = {
+  mother: R('Mother|माँ|মা|அம்மா|అమ్మ|आई|મા|ಅಮ್ಮ|അമ്മ|ਮਾਂ|ماں', ['mother', 'mom', 'mummy', 'maa', 'माँ', 'मां', 'मम्मी', 'आई']),
+  father: R('Father|पिता|বাবা|அப்பா|నాన్న|वडील|પિતા|ಅಪ್ಪ|അച്ഛൻ|ਪਿਤਾ|والد', ['father', 'dad', 'papa', 'पिता', 'पापा', 'पिताजी']),
+  grandmother: R('Grandmother|दादी|ঠাকুমা|பாட்டி|నానమ్మ|आजी|દાદી|ಅಜ್ಜಿ|അമ്മൂമ്മ|ਦਾਦੀ|دادی', ['grandmother', 'grandma', 'dadi', 'दादी']),
+  nani: R('Maternal grandmother|नानी|দিদা|பாட்டி|అమ్మమ్మ|आजी|નાની|ಅಜ್ಜಿ|അമ്മൂമ്മ|ਨਾਨੀ|نانی', ['maternal grandmother', 'nani', 'नानी']),
+  grandfather: R('Grandfather|दादा|ঠাকুরদা|தாத்தா|తాత|आजोबा|દાદા|ಅಜ್ಜ|അപ്പൂപ്പൻ|ਦਾਦਾ|دادا', ['grandfather', 'grandpa', 'dada', 'dadaji', 'दादा', 'दादाजी']),
+  nana: R('Maternal grandfather|नाना|দাদু|தாத்தா|తాత|आजोबा|નાના|ಅಜ್ಜ|അപ്പൂപ്പൻ|ਨਾਨਾ|نانا', ['maternal grandfather', 'nana', 'नाना']),
+  son: R('Son|बेटा|ছেলে|மகன்|కొడుకు|मुलगा|દીકરો|ಮಗ|മകൻ|ਪੁੱਤਰ|بیٹا', ['son', 'बेटा', 'बेटे', 'बेटे को', 'beta']),
+  daughter: R('Daughter|बेटी|মেয়ে|மகள்|కూతురు|मुलगी|દીકરી|ಮಗಳು|മകൾ|ਧੀ|بیٹی', ['daughter', 'बेटी', 'beti']),
+  daughterinlaw: R('Daughter-in-law|बहू|পুত্রবধূ|மருமகள்|కోడలు|सून|વહુ|ಸೊಸೆ|മരുമകൾ|ਨੂੰਹ|بہو', ['daughter in law', 'daughter-in-law', 'bahu', 'बहू', 'बहु', 'बहुरानी']),
+  soninlaw: R('Son-in-law|दामाद|জামাই|மருமகன்|అల్లుడు|जावई|જમાઈ|ಅಳಿಯ|മരുമകൻ|ਜਵਾਈ|داماد', ['son in law', 'son-in-law', 'damad', 'दामाद', 'जमाई']),
+  grandson: R('Grandson|पोता|নাতি|பேரன்|మనవడు|नातू|પૌત્ર|ಮೊಮ್ಮಗ|ചെറുമകൻ|ਪੋਤਾ|پوتا', ['grandson', 'पोता', 'नाती', 'pota']),
+  granddaughter: R('Granddaughter|पोती|নাতনি|பேத்தி|మనవరాలు|नात|પૌત્રી|ಮೊಮ್ಮಗಳು|ചെറുമകൾ|ਪੋਤੀ|پوتی', ['granddaughter', 'पोती', 'नातिन', 'poti']),
+  brother: R('Brother|भाई|ভাই|அண்ணன்|అన్న|भाऊ|ભાઈ|ಅಣ್ಣ|സഹോദരൻ|ਭਰਾ|بھائی', ['brother', 'भाई', 'भैया', 'bhai']),
+  sister: R('Sister|बहन|বোন|அக்கா|అక్క|बहीण|બહેન|ಅಕ್ಕ|സഹോദരി|ਭੈਣ|بہن', ['sister', 'बहन', 'दीदी', 'didi']),
+  husband: R('Husband|पति|স্বামী|கணவர்|భర్త|पती|પતિ|ಪತಿ|ഭർത്താവ്|ਪਤੀ|شوہر', ['husband', 'पति']),
+  wife: R('Wife|पत्नी|স্ত্রী|மனைவி|భార్య|पत्नी|પત્ની|ಪತ್ನಿ|ഭാര്യ|ਪਤਨੀ|بیوی', ['wife', 'पत्नी', 'बीवी']),
+  uncle: R('Uncle|चाचा|কাকা|மாமா|మామయ్య|काका|કાકા|ಚಿಕ್ಕಪ್ಪ|അമ്മാവൻ|ਚਾਚਾ|چچا', ['uncle', 'chacha', 'चाचा', 'मामा', 'ताऊ']),
+  aunt: R('Aunt|चाची|কাকিমা|அத்தை|అత్త|काकू|કાકી|ಚಿಕ್ಕಮ್ಮ|അമ്മായി|ਚਾਚੀ|چچی', ['aunt', 'aunty', 'auntie', 'chachi', 'चाची', 'मौसी', 'बुआ']),
+  cousin: R('Cousin|कज़िन|কাজিন|உறவினர்|కజిన్|चुलत भावंड|કઝિન|ಸೋದರ ಸಂಬಂಧಿ|ബന്ധു|ਚਚੇਰਾ ਭੈਣ-ਭਰਾ|کزن', ['cousin', 'कज़िन', 'कजिन']),
+  friend: R('Friend|दोस्त|বন্ধু|நண்பர்|స్నేహితుడు|मित्र|મિત્ર|ಸ್ನೇಹಿತ|സുഹൃത്ത്|ਦੋਸਤ|دوست', ['friend', 'दोस्त']),
+  other: R('Family|परिवार|পরিবার|குடும்பம்|కుటుంబం|कुटुंब|પરિવાર|ಕುಟುಂಬ|കുടുംബം|ਪਰਿਵਾਰ|خاندان', [])
+};
+const SEED_REL = { savitri: 'grandmother', rohan: 'son', meera: 'daughter', arjun: 'grandson' };
+function matchRel(txt) {
+  const t = (txt || '').toLowerCase().trim(); if (!t) return null;
+  let best = null, bl = 0;
+  for (const [k, r] of Object.entries(RELS)) for (const a of r.al.concat(LC.map(c => r[c].toLowerCase()))) if (a && (t === a || t.includes(a)) && a.length > bl) { best = k; bl = a.length; }
+  return best;
+}
+function fixUser(u) {                                // older saved members only had free-text relations
+  if (!u.relKey) u.relKey = SEED_REL[u.id] || matchRel(u.rel && (u.rel.en || Object.values(u.rel)[0]));
+  if (u.relKey && RELS[u.relKey]) { u.names = u.names || []; RELS[u.relKey].al.concat(LC.map(c => RELS[u.relKey][c].toLowerCase())).forEach(a => { if (a && !u.names.includes(a)) u.names.push(a); }); }
+  Object.values(u.name || {}).forEach(n => { const l = String(n).toLowerCase(); u.names = u.names || []; if (l && !u.names.includes(l)) u.names.push(l); });
+}
 const nowTs = () => Date.now();
 const rid = () => Math.random().toString(36).slice(2, 9);
 function seed() {
@@ -161,6 +200,7 @@ let S;
 try { S = JSON.parse(localStorage.getItem('apno_v2')); } catch (e) { S = null; }
 if (!S || S.v !== 2) S = seed();
 if (!S.set.theme) S.set.theme = 'dark';
+S.users.forEach(fixUser);
 if (S.set.sv !== 3) { S.set.keepVoice = false; S.set.sv = 3; }   // recording the mic twice (speech + MediaRecorder) made some phones capture nothing, so it is now opt-in
 const save = () => { try { localStorage.setItem('apno_v2', JSON.stringify(S)); } catch (e) {} };
 const audioStore = {};
@@ -172,8 +212,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const me = () => S.users.find(u => u.id === S.me);
 const user = id => S.users.find(u => u.id === id);
-const uname = (u, l) => u.name[l || S.ui] || u.name.en;
-const urel = (u, l) => u.rel[l || S.ui] || u.rel.en;
+const uname = (u, l) => u.name[l || S.ui] || u.name.en || Object.values(u.name)[0];
+const urel = (u, l) => (u.relKey && RELS[u.relKey] && u.relKey !== 'other' ? RELS[u.relKey][l || S.ui] : null) || (u.rel && (u.rel[l || S.ui] || u.rel.en)) || RELS.other[l || S.ui];
 let toastTimer;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 4200); }
 const ago = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -386,17 +426,18 @@ async function voiceCheck() {
 }
 
 /* ---------- family lookup ---------- */
-function findUser(text) {
-  const lo = text.toLowerCase();
+function findUser(text) {                           // the longest matching name or relation wins ("son in law" beats "son")
+  const lo = text.toLowerCase(); let best = null, bl = 0;
   for (const u of S.users) {
     if (u.id === S.me) continue;
-    for (const n of u.names) {
-      const ascii = /^[a-z ]+$/.test(n);
-      const hit = ascii ? new RegExp('(^|[^a-z])' + n + '([^a-z]|$)').test(lo) : lo.includes(n);
-      if (hit) return u;
+    for (const n of u.names || []) {
+      if (!n) continue;
+      const ascii = /^[a-z \-]+$/.test(n);
+      const hit = ascii ? new RegExp('(^|[^a-z])' + n.replace(/[-]/g, '[- ]') + '([^a-z]|$)').test(lo) : lo.includes(n);
+      if (hit && n.length > bl) { best = u; bl = n.length; }
     }
   }
-  return null;
+  return best;
 }
 
 /* ---------- intent parsing (English + Hindi phrase rules; other languages go through English) ---------- */
@@ -831,7 +872,7 @@ function renderFam() {
     <div class="row">${ph ? `<a class="btn green tog" href="tel:${esc(ph)}">📞 ${l.call}</a><a class="btn wa tog" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">💬 ${l.chat}</a>` : ''}
     ${u.id !== S.me ? `<button class="btn red tog" data-act="rmmember" data-id="${u.id}">${l.removeMember}</button>` : ''}</div></div>`; }).join('')}
   <h2>${l.addMember}</h2><div class="card">
-    <input class="f" id="nm-name" placeholder="${l.name}"><input class="f" id="nm-rel" placeholder="${l.rel}">
+    <input class="f" id="nm-name" placeholder="${l.name}"><select class="f" id="nm-rel">${Object.keys(RELS).map(k => `<option value="${k}">${esc(RELS[k][S.ui])}</option>`).join('')}</select>
     <input class="f" id="nm-phone" type="tel" placeholder="${esc(l.phone)}"><select class="f" id="nm-lang">${langOptions('hi')}</select>
     <button class="btn" data-act="addmember">${l.addBtn}</button></div>
   <h2>${l.newGroup}</h2><div class="card"><input class="f" id="g-name" placeholder="${l.groupName}"><button class="btn" data-act="newgroup">${l.create}</button></div>
@@ -876,6 +917,17 @@ function renderHome() {
   $('#t-type').textContent = l.type; $('#t-go').textContent = l.go; $('#sos').textContent = l.sosBtn; $('#imok').textContent = l.imOk;
   $('#examples').innerHTML = l.ex.map(e => `<button data-ex="${esc(e)}">“${esc(e)}”</button>`).join('');
 }
+const nameTried = {};
+async function ensureNames() {                       // show each member's name in the reader's script (Himank -> हिमांक)
+  const lang = S.ui; let changed = false;
+  for (const u of S.users) {
+    const latin = u.name.en && /[A-Za-z]/.test(u.name.en), have = u.name[lang] && !(lang !== 'en' && latin && /^[\x00-\x7F\s]+$/.test(u.name[lang]));   // older members had the Latin spelling copied into every language
+    const key = u.id + '>' + lang; if (have || nameTried[key]) continue; nameTried[key] = 1;
+    const src = latin ? 'en' : Object.keys(u.name)[0]; if (src === lang) continue;
+    try { const j = await fetchJSON('/api/translate?mode=name&from=' + src + '&to=' + lang + '&text=' + encodeURIComponent(u.name[src])); if (j && j.text) { u.name[lang] = j.text.trim(); (u.names = u.names || []).push(j.text.trim().toLowerCase()); changed = true; } } catch (e) { /* keep the original spelling */ }
+  }
+  if (changed) { save(); render(); }
+}
 function render() {
   const l = L();
   document.documentElement.lang = S.ui; document.documentElement.style.fontSize = (16 * S.set.scale) + 'px';
@@ -890,7 +942,7 @@ function render() {
     b.innerHTML = `<i>${icons[k]}</i>${esc(l.tabs[k])}${k === 'msgs' && unread ? ' (' + unread + ')' : ''}`;
   });
   document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + tab);
-  renderHome();
+  renderHome(); ensureNames();
   if (tab === 'msgs') renderMsgs(); if (tab === 'mems') renderMems(); if (tab === 'rems') renderRems(); if (tab === 'fam') renderFam(); if (tab === 'about') renderAbout();
 }
 function openLang() {
@@ -958,9 +1010,10 @@ document.addEventListener('click', e => {
     if (navigator.share) navigator.share({ title: 'APNO KI AAWAAZ', text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
   }
   if (act === 'addmember') {
-    const n = $('#nm-name').value.trim(), r = $('#nm-rel').value.trim() || 'Family'; if (!n) return;
-    S.users.push({ id: rid(), name: { en: n, hi: n }, rel: { en: r, hi: r }, lang: $('#nm-lang').value, phone: $('#nm-phone').value.trim(), names: [n.toLowerCase(), r.toLowerCase()] });
-    save(); render(); toast(L().invited(n));
+    const n = $('#nm-name').value.trim(), k = $('#nm-rel').value; if (!n) return;
+    const u = { id: rid(), name: {}, rel: {}, relKey: k, lang: $('#nm-lang').value, phone: $('#nm-phone').value.trim(), names: [n.toLowerCase()] };
+    if (/[A-Za-z]/.test(n)) u.name.en = n; else u.name[S.ui] = n;   // a name typed in Latin letters is transliterated for each reader later
+    fixUser(u); S.users.push(u); save(); render(); toast(L().invited(n)); ensureNames();
   }
   if (act === 'newgroup') { const n = $('#g-name').value.trim(); if (!n) return; S.group = { name: n, code: n.slice(0, 6).toUpperCase().replace(/\s/g, '') + '-' + Math.floor(1000 + Math.random() * 9000) }; save(); render(); }
   if (act === 'joingroup') { const c = $('#g-code').value.trim(); if (!c) return; S.group = { name: c.split('-')[0], code: c.toUpperCase() }; save(); render(); toast(L().joined(S.group.name)); }

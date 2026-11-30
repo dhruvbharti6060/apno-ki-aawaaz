@@ -87,10 +87,10 @@ async function lingva2(text, from, to) {
 
 // Groq (LLM translation, fast). Key comes only from the GROQ_API_KEY environment variable; it is never in the code.
 const NAMES = { en: 'English', hi: 'Hindi', bn: 'Bengali', ta: 'Tamil', te: 'Telugu', mr: 'Marathi', gu: 'Gujarati', kn: 'Kannada', ml: 'Malayalam', pa: 'Punjabi (Gurmukhi script)', ur: 'Urdu' };
-const SYS = (from, to) => 'You are a translation engine for family messages. Translate the user text from ' + NAMES[from] + ' to ' + NAMES[to] + ' in natural, polite, spoken style. Keep names, numbers and times unchanged. Keep the same number of lines. Output ONLY the translation, with no quotes, notes or explanations.';
-async function chat(url, key, model, text, from, to) {      // any OpenAI-compatible chat endpoint
+const SYS = (from, to, mode) => mode === 'name' ? 'Write the given person\'s name in ' + NAMES[to] + ' script (transliterate how it is pronounced; do not translate). Output ONLY the name.' : 'You are a translation engine for family messages. Translate the user text from ' + NAMES[from] + ' to ' + NAMES[to] + ' in natural, polite, spoken style. Keep names, numbers and times unchanged. Keep the same number of lines. Output ONLY the translation, with no quotes, notes or explanations.';
+async function chat(url, key, model, text, from, to, mode) {      // any OpenAI-compatible chat endpoint
   const r = await T(14000, fetch(url, { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-    body: JSON.stringify({ model, temperature: 0, max_tokens: 1500, messages: [{ role: 'system', content: SYS(from, to) }, { role: 'user', content: text }] }) }));
+    body: JSON.stringify({ model, temperature: 0, max_tokens: 1500, messages: [{ role: 'system', content: SYS(from, to, mode) }, { role: 'user', content: text }] }) }));
   if (!r.ok) { const e = new Error(r.status + ' (' + model + ')'); e.status = r.status; throw e; }
   const j = await r.json(), o = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
   if (!o) throw new Error('empty'); return o.trim().replace(/^["“]|["”]$/g, '');
@@ -103,26 +103,26 @@ async function groqModels() {
   if (!r.ok) throw new Error('groq models ' + r.status);
   return ((await r.json()).data || []).map(m => m.id);
 }
-async function groq(text, from, to) {
+async function groq(text, from, to, mode) {
   const k = process.env.GROQ_API_KEY; if (!k) throw new Error('no key');
   if (!groqModel) {
     if (process.env.GROQ_MODEL) groqModel = process.env.GROQ_MODEL;
     else { const ids = await groqModels(); groqModel = GROQ_PREFER.find(m => ids.includes(m)) || ids.find(m => /llama|gpt-oss|qwen/.test(m) && !/guard|whisper|tts/.test(m)); }
     if (!groqModel) throw new Error('no groq model');
   }
-  try { return await chat('https://api.groq.com/openai/v1/chat/completions', k, groqModel, text, from, to); }
+  try { return await chat('https://api.groq.com/openai/v1/chat/completions', k, groqModel, text, from, to, mode); }
   catch (e) { if (e.status === 404 || e.status === 400) groqModel = null; throw new Error('groq ' + e.message); }
 }
 // --- Mistral
-async function mistral(text, from, to) {
+async function mistral(text, from, to, mode) {
   const k = process.env.MISTRAL_API_KEY; if (!k) throw new Error('no key');
-  try { return await chat('https://api.mistral.ai/v1/chat/completions', k, process.env.MISTRAL_MODEL || 'mistral-small-latest', text, from, to); }
+  try { return await chat('https://api.mistral.ai/v1/chat/completions', k, process.env.MISTRAL_MODEL || 'mistral-small-latest', text, from, to, mode); }
   catch (e) { throw new Error('mistral ' + e.message); }
 }
 // --- LLM7 (OpenAI-compatible gateway)
-async function llm7(text, from, to) {
+async function llm7(text, from, to, mode) {
   const k = process.env.LLM7_API_KEY; if (!k) throw new Error('no key');
-  try { return await chat('https://api.llm7.io/v1/chat/completions', k, process.env.LLM7_MODEL || 'default', text, from, to); }
+  try { return await chat('https://api.llm7.io/v1/chat/completions', k, process.env.LLM7_MODEL || 'default', text, from, to, mode); }
   catch (e) { throw new Error('llm7 ' + e.message); }
 }
 // --- Cloudflare Workers AI (m2m100 translation model); account id is found from the token if not set
@@ -157,11 +157,11 @@ function chain() {                                  // Groq handles every langua
   return [...AI.filter(([n]) => key[n]), ...FREE];
 }
 const downUntil = {};                              // Google's web endpoint answers 429 when it rate-limits us: skip it for a while
-async function run(text, from, to) {
+async function run(text, from, to, mode) {
   const errs = [];
-  for (const [name, fn] of chain()) {
+  for (const [name, fn] of (mode === 'name' ? chain().filter(([n]) => n !== 'cloudflare' && AI.some(a => a[0] === n)) : chain())) {
     if (downUntil[name] > Date.now()) continue;
-    try { const out = (await fn(text, from, to)).trim();
+    try { const out = (await fn(text, from, to, mode)).trim();
       if (text.includes('\n') && out.split('\n').length !== text.split('\n').length) throw new Error('line count changed');
       if (out) return { text: out, provider: name }; }
     catch (e) { if (/ 429| 403| 402| 401|refused|no account/.test(e.message)) downUntil[name] = Date.now() + 300000; if (e.message !== 'no key') errs.push(name + ': ' + e.message); }
@@ -184,8 +184,8 @@ module.exports = async (req, res) => {
   }
   const { from, to } = q, text = String(q.text || '');
   if (q.via) { const f = (PROVIDERS.find(([n]) => n === q.via) || [])[1]; if (!f || !LANGS.includes(from) || !LANGS.includes(to)) return res.status(400).json({ error: 'bad request' }); try { return res.status(200).json({ text: await f(text.slice(0, 300), from, to), provider: q.via }); } catch (e) { return res.status(200).json({ error: e.message }); } }
-  if (!LANGS.includes(from) || !LANGS.includes(to) || !text || text.length > 6000) return res.status(400).json({ error: 'bad request' });
+  if (!LANGS.includes(from) || !LANGS.includes(to) || !text || text.length > (q.mode === 'name' ? 60 : 6000)) return res.status(400).json({ error: 'bad request' });
   if (from === to) return res.status(200).json({ text, provider: 'same' });
-  try { const o = await run(text, from, to); res.setHeader('cache-control', 'public, s-maxage=86400, max-age=3600'); return res.status(200).json(o); }
+  try { const o = await run(text, from, to, q.mode === 'name' ? 'name' : undefined); res.setHeader('cache-control', 'public, s-maxage=86400, max-age=3600'); return res.status(200).json(o); }
   catch (e) { return res.status(502).json({ error: e.message }); }
 };
