@@ -1043,6 +1043,7 @@ async function ensureNames() {                       // show each member's name 
   if (changed) { save(); render(); }
 }
 function render() {
+  scrub();
   const l = L();
   document.documentElement.lang = S.ui; document.documentElement.style.fontSize = (16 * S.set.scale) + 'px';
   document.documentElement.dataset.simple = S.set.simple ? '1' : '';
@@ -1220,8 +1221,15 @@ async function api(op, body) {
 }
 function schedSync() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 500); }
 function setDot() { const sw = $('#switchbtn'); if (sw) sw.hidden = !S.auth; const d = $('#syncdot'); if (!d) return; d.hidden = !S.auth; d.textContent = online ? '☁️' : '📴'; d.title = online ? L().au.cloud : L().au.offline; d.className = 'iconbtn syncdot' + (online ? '' : ' off'); }
+function scrub() {                                    // a logged-in phone only ever holds its own person's data (drops leftovers from older versions)
+  if (!S.auth) return;
+  const me_ = S.me, st = S.sync && S.sync.snap || {};
+  const keep = { messages: m => m.from === me_ || m.to === me_, memories: m => m.owner === me_ || m.shared, reminders: r => r.owner === me_ || r.med };
+  for (const c in keep) { const before = S[c].length; S[c] = S[c].filter(x => { const k = keep[c](x); if (!k) delete st[c + ':' + x.id]; return k; }); if (S[c].length !== before) persist(); }
+}
 async function syncNow() {
   if (!S.auth) return;
+  scrub();
   if (syncing) { again = true; return; }
   syncing = true;
   try {
