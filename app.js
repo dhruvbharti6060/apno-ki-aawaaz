@@ -23,7 +23,7 @@ const T = {
     ex: ['Tell my son that I need him to call me this Sunday', 'Remember that Dadaji\'s birthday is on 14 March', 'When is Dadaji\'s birthday?', 'Remind me to take my medicine in 1 minute', 'Rohan promised to call me on Sunday', 'Did my son reply?', 'What did I miss?', 'Read my messages'],
     noSpeech: 'Voice input is not supported on this browser. Please use Chrome, or type below.',
     micDenied: 'Microphone is blocked. Allow the microphone, or type below.',
-    didntGet: 'I did not catch that. Please try again.',
+    didntGet: 'I did not catch that. Please try again.', noHear: 'I could not hear anything. Tap the mic, wait a moment, then speak clearly.', micNet: 'Voice input needs an internet connection. Check your network, or type below.', themeSw: 'Switch theme',
     noTrIn: 'I could not understand that language right now. Check your internet, or try English or Hindi.',
     unknown: 'I can send messages, save memories, set reminders, track promises, and answer questions. Try: "Tell my son that I need him to call me".',
     whatSay: n => `What should I tell ${n}?`,
@@ -59,7 +59,7 @@ const T = {
     prefLang: 'Language', addBtn: 'Send invite', invited: n => `Invite sent to ${n} (simulated).`, shareInvite: 'Share invite (WhatsApp, etc.)',
     newGroup: 'Create a new family group', groupName: 'Group name', create: 'Create', joinGroup: 'Join with a code', joinBtn: 'Join', joined: g => `Joined ${g} (simulated).`,
     settings: 'Settings', textSize: 'Text size', sizes: ['Normal', 'Large', 'Extra large'], voiceSpeed: 'Voice speed', natural: 'Natural online voice (falls back to phone voice)',
-    voiceFor: 'Phone voice', auto: 'Automatic (best available)', keepVoice: 'Keep my original voice recording', exportData: 'Download my data',
+    voiceFor: 'Phone voice', auto: 'Automatic (best available)', keepVoice: 'Keep my original voice recording (can stop the mic working on some phones)', exportData: 'Download my data',
     wipe: 'Delete all my saved data', wiped: 'All your data was deleted.', chooseLang: 'Choose language',
     replyingTo: n => `Replying to ${n}. Speak your message.`, tryVoice: 'Test voice', checkVoices: 'Check voices', noVoice: n => `No voice is available for ${n} right now, so I am only showing the text.`, builtin: 'built-in translation',
     bTell: (n, m) => `tell ${n}: "${m}"`, bRemind: m => `remind you: ${m}`, bTask: m => `add task: ${m}`, bRem2: m => `remember: ${m}`,
@@ -79,7 +79,7 @@ const T = {
     ex: ['बेटे को बोलो कि इस रविवार मुझे फ़ोन करे', 'याद रखो कि दादाजी का जन्मदिन 14 मार्च को है', 'दादाजी का जन्मदिन कब है?', 'मुझे 1 मिनट में दवाई लेने की याद दिलाओ', 'रोहन ने वादा किया है कि रविवार को फ़ोन करेगा', 'क्या बेटे ने जवाब दिया?', 'क्या नया है?', 'मेरे संदेश सुनाओ'],
     noSpeech: 'इस ब्राउज़र में बोलकर काम नहीं होता। Chrome इस्तेमाल करें, या नीचे लिखें।',
     micDenied: 'माइक्रोफ़ोन बंद है। माइक की अनुमति दें, या नीचे लिखें।',
-    didntGet: 'मैं समझ नहीं पाया। कृपया फिर से बोलिए।',
+    didntGet: 'मैं समझ नहीं पाया। कृपया फिर से बोलिए।', noHear: 'कुछ सुनाई नहीं दिया। माइक दबाइए, एक पल रुकिए, फिर साफ़ बोलिए।', micNet: 'बोलकर काम करने के लिए इंटरनेट चाहिए। नेटवर्क जाँचिए, या नीचे लिखिए।', themeSw: 'थीम बदलें',
     noTrIn: 'मैं अभी यह भाषा समझ नहीं पाया। इंटरनेट देखें, या हिन्दी या अंग्रेज़ी में बोलें।',
     unknown: 'मैं संदेश भेज सकता हूँ, यादें सहेज सकता हूँ, रिमाइंडर लगा सकता हूँ, वादे याद रख सकता हूँ और सवालों के जवाब दे सकता हूँ। बोलिए: "बेटे को बोलो कि मुझे फ़ोन करे"।',
     whatSay: n => `${n} को क्या कहना है?`,
@@ -115,7 +115,7 @@ const T = {
     prefLang: 'भाषा', addBtn: 'न्योता भेजें', invited: n => `${n} को न्योता भेजा (नमूना)।`, shareInvite: 'न्योता साझा करें (WhatsApp आदि)',
     newGroup: 'नया परिवार समूह बनाएँ', groupName: 'समूह का नाम', create: 'बनाएँ', joinGroup: 'कोड से जुड़ें', joinBtn: 'जुड़ें', joined: g => `${g} से जुड़ गए (नमूना)।`,
     settings: 'सेटिंग', textSize: 'अक्षर का आकार', sizes: ['सामान्य', 'बड़ा', 'बहुत बड़ा'], voiceSpeed: 'आवाज़ की गति', natural: 'प्राकृतिक ऑनलाइन आवाज़ (न चले तो फ़ोन की आवाज़)',
-    voiceFor: 'फ़ोन की आवाज़', auto: 'अपने-आप (सबसे अच्छी)', keepVoice: 'मेरी असली आवाज़ रिकॉर्ड रखें', exportData: 'मेरा डेटा डाउनलोड करें',
+    voiceFor: 'फ़ोन की आवाज़', auto: 'अपने-आप (सबसे अच्छी)', keepVoice: 'मेरी असली आवाज़ रिकॉर्ड रखें (कुछ फ़ोन में माइक बंद हो सकता है)', exportData: 'मेरा डेटा डाउनलोड करें',
     wipe: 'मेरा सारा डेटा मिटाएँ', wiped: 'आपका सारा डेटा मिटा दिया गया।', chooseLang: 'भाषा चुनें',
     replyingTo: n => `${n} को जवाब दे रहे हैं। अपना संदेश बोलिए।`, tryVoice: 'आवाज़ जाँचें', checkVoices: 'आवाज़ें जाँचें', noVoice: n => `अभी ${n} के लिए कोई आवाज़ नहीं है, इसलिए सिर्फ़ लिखा हुआ दिखा रहा हूँ।`, builtin: 'अंतर्निहित अनुवाद',
     bTell: (n, m) => `${n} से कहूँगा: "${m}"`, bRemind: m => `आपको याद दिलाऊँगा: ${m}`, bTask: m => `काम जोड़ूँगा: ${m}`, bRem2: m => `याद रखूँगा: ${m}`,
@@ -146,7 +146,7 @@ const rid = () => Math.random().toString(36).slice(2, 9);
 function seed() {
   return {
     v: 2, me: 'savitri', ui: 'hi',
-    set: { scale: 1, rate: 1, natural: true, keepVoice: true, voice: {} },
+    set: { scale: 1, rate: 1, natural: true, keepVoice: false, voice: {}, theme: 'dark', sv: 3 },
     group: { name: 'Sharma Parivar', code: 'SHARMA-' + Math.floor(1000 + Math.random() * 9000) },
     users: JSON.parse(JSON.stringify(SEED_USERS)), messages: [], reminders: [],
     memories: [
@@ -160,6 +160,8 @@ function seed() {
 let S;
 try { S = JSON.parse(localStorage.getItem('apno_v2')); } catch (e) { S = null; }
 if (!S || S.v !== 2) S = seed();
+if (!S.set.theme) S.set.theme = 'dark';
+if (S.set.sv !== 3) { S.set.keepVoice = false; S.set.sv = 3; }   // recording the mic twice (speech + MediaRecorder) made some phones capture nothing, so it is now opt-in
 const save = () => { try { localStorage.setItem('apno_v2', JSON.stringify(S)); } catch (e) {} };
 const audioStore = {};
 function putAudio(id, url) { audioStore[id] = url; try { if (url.length < 400000) localStorage.setItem('apno_a_' + id, url); } catch (e) {} }
@@ -688,18 +690,28 @@ function toggleMic() {
   if (listening) { try { rec && rec.stop(); } catch (e) {} return; }
   if (!SR) { say(L().noSpeech); $('.typebox').open = true; return; }
   stopSpeech();
-  rec = new SR(); rec.lang = lang(S.ui).sr; rec.interimResults = true; rec.continuous = false;
-  finalText = ''; $('#heard').textContent = '';
+  rec = new SR(); rec.lang = lang(S.ui).sr; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  finalText = ''; let errShown = false; $('#heard').textContent = '';
   rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; finalText = t; $('#heard').textContent = '“' + t + '”'; };
-  rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say(L().micDenied); else if (e.error === 'audio-capture') { S.set.keepVoice = false; save(); say(L().micDenied); } };
-  rec.onend = () => {
-    setMic(false);
-    lastAudioPromise = stopRecorder();
-    const txt = finalText;
-    if (txt) handle(txt); else say(L().didntGet);
+  rec.onerror = e => {
+    errShown = true;
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say(L().micDenied);
+    else if (e.error === 'audio-capture') say(L().micDenied);
+    else if (e.error === 'network') say(L().micNet);
+    else if (e.error === 'no-speech') say(L().noHear);
+    else if (e.error !== 'aborted') say(L().didntGet);
   };
-  rec.start(); setMic(true); startRecorder();
+  rec.onend = () => {
+    setMic(false); clearTimeout(micTimer);
+    lastAudioPromise = S.set.keepVoice ? stopRecorder() : null;
+    const txt = finalText.trim();
+    if (txt) handle(txt); else if (!errShown) say(L().noHear);
+  };
+  rec.onstart = () => { setMic(true); if (S.set.keepVoice) startRecorder(); };
+  try { rec.start(); setMic(true); } catch (e) { setMic(false); say(L().didntGet); return; }
+  micTimer = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 20000);   // never stay stuck in "listening"
 }
+let micTimer = null;
 
 /* ---------- views ---------- */
 let tab = 'home';
@@ -832,7 +844,9 @@ function renderHome() {
 }
 function render() {
   const l = L();
-  document.documentElement.lang = S.ui; document.documentElement.style.fontSize = (20 * S.set.scale) + 'px';
+  document.documentElement.lang = S.ui; document.documentElement.style.fontSize = (16 * S.set.scale) + 'px';
+  document.documentElement.dataset.theme = S.set.theme; const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = S.set.theme === 'light' ? '#f4f3ee' : '#0d0e11';
+  $('#themebtn').textContent = S.set.theme === 'light' ? '🌙' : '☀️'; $('#themebtn').title = l.themeSw;
   $('#langname').textContent = lang(S.ui).n;
   $('#who').innerHTML = S.users.map(u => `<button data-who="${u.id}" class="${u.id === S.me ? 'on' : ''}">${esc(uname(u))}<small>${esc(urel(u))}</small></button>`).join('');
   const icons = { home: '🎤', msgs: '✉️', mems: '🧠', rems: '✅', fam: '👪', about: 'ℹ️' };
@@ -862,9 +876,10 @@ document.addEventListener('click', e => {
   if (t.id === 'langbtn') return openLang();
   if (t.id === 'langclose') return $('#langmodal').hidden = true;
   if (t.dataset.setlang) return setLang(t.dataset.setlang);
+  if (t.id === 'themebtn') { S.set.theme = S.set.theme === 'light' ? 'dark' : 'light'; save(); return render(); }
   if (t.id === 'sos') return askSOS();
   if (t.id === 'imok') return imOk();
-  if (t.dataset.who) { S.me = t.dataset.who; S.ui = me().lang; S.pending = null; S.replyTarget = null; save(); $('#reply').textContent = ''; $('#heard').textContent = ''; tab = 'home'; render(); loadOverlay(S.ui); return speak(L().hello(uname(me()))); }
+  if (t.dataset.who) { S.me = t.dataset.who; S.ui = me().lang; S.pending = null; S.replyTarget = null; save(); $('#reply').textContent = ''; $('#heard').textContent = ''; render(); loadOverlay(S.ui); if (tab === 'home') speak(L().hello(uname(me()))); return; }
   if (t.dataset.tab) return setTab(t.dataset.tab);
   if (t.dataset.ex !== undefined) { lastAudioPromise = null; return handle(t.dataset.ex); }
   if (t.id === 'mic' || t.closest('#mic')) return toggleMic();
