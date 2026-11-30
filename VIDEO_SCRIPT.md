@@ -1,28 +1,21 @@
-# Video walkthrough script (about 2 minutes)
+# Demo video script (target 2:45, screen-record on phone, Chrome)
 
-Record your screen on a phone-sized browser window in Chrome. Allow the microphone. Use Hindi for Savitri.
-Keep it live: speak the lines, do not paste text.
+Setup: open the live link on your phone. On a laptop (or second browser) open the same link. Log in on both.
 
-**0:00 Hook (face or voiceover).** "Many Indian families live apart, and older parents struggle with typing and menus. APNO KI AAWAAZ lets them just speak."
+| Time | Do | Say |
+|---|---|---|
+| 0:00 | Phone, login screen | "Millions of Indian parents can't type. Their kids live in another city and another language. APNO KI AAWAAZ lets them just speak." |
+| 0:15 | Tap demo **Savitri** (Hindi). Laptop: demo **Rohan** (English) | "Two real accounts, two phones, one family." |
+| 0:25 | Phone: tap mic, say in Hindi: *बेटे को बोलो कि इस रविवार मुझे फ़ोन करे*. Confirm "हाँ" | "She speaks Hindi. One yes to confirm." |
+| 0:50 | Laptop: message appears, read aloud in English automatically | "Rohan hears it in English on his own phone, without tapping anything." |
+| 1:05 | Phone: say *tell son to bring medicines and tell daughter to call me at 9* | "Two instructions in one sentence become two messages, each in the right person's language." |
+| 1:25 | Phone: Reminders, add a medicine reminder, tap "taken" | "Medicine reminders. If she doesn't confirm in 30 minutes, the family is told." |
+| 1:45 | Laptop: Home screen "Family today" strip | "Rohan sees who checked in and who took their medicines, without calling." |
+| 1:55 | Phone: tap **I am fine today** | "One tap tells everyone she is fine." |
+| 2:05 | Phone: tap **SOS**, confirm | "SOS reaches every phone in their own language, with a map link." |
+| 2:20 | Laptop shows urgent alert | "Works even if translation is down: the emergency wording is built in for 11 languages." |
+| 2:30 | Family tab: Backup button → Drive in share sheet; language switch | "Memories can be backed up to Google Drive. Eleven languages." |
+| 2:42 | Show GitHub / `docker compose up` | "Runs with one command, no keys. Thank you." |
 
-**0:15 Savitri sends a message (Hindi).** Pick Savitri. Tap the big mic and say: "बेटे को बोलो कि इस रविवार मुझे फ़ोन करे". Show the confirmation, tap "Yes, send". Point out the message status.
-
-**0:40 Rohan receives it (English).** Switch to Rohan. Open Messages. Play the original voice, then the translated version. Tap "Got it". Tap "Reply by voice" and say "Yes I will call on Sunday", confirm.
-
-**1:05 Follow up.** Switch back to Savitri. Say "क्या बेटे ने जवाब दिया?" She hears Rohan's reply. Open Messages to show Sent, Delivered, Heard, Acknowledged.
-
-**1:20 Memory.** Say "Remember that the wifi password is mango123", then "What is the wifi password?". Open Memories: show Private vs Shared, delete one.
-
-**1:40 Reminder.** Say "Remind me to take my medicine in 1 minute". Show the spoken alarm when it fires (cut ahead if needed).
-
-**1:50 Honesty slide.** Open the About tab: show what is real and what is simulated.
-
-**2:00 Close.** "Bolo. Hum yaad rakhenge." Show the GitHub repo and live link.
-
-## Added scenes (latest build)
-- Switch language to Tamil/Bengali, tap Settings > Check voices: each language reads in its own voice (never Hindi by mistake).
-- Say: "Tell daughter to call me at 9 and tell son to bring medicines": one confirmation, two messages in two languages.
-- Tap SOS with Wi-Fi off: the alert still arrives in each relative's language.
-- Memories tab: add a memory by dictation, share it, edit it, delete it.
-- Reminders tab: add a daily medicine reminder; show Taken / Snooze and the family alert if missed.
-- Family tab: add a phone number, then use Call / WhatsApp.
+Tips: turn on Do Not Disturb, set screen recording with microphone on, keep under 3:00, upload to YouTube as Unlisted.
+Demo logins: savitri / rohan / meera / arjun, password demo123.

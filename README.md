@@ -20,7 +20,7 @@ original voice, and tracks Sent → Delivered → Heard → Acknowledged. She ca
 - **Send on WhatsApp** button on every sent message, and a share-invite button (uses the phone's real share sheet).
 - **Memories:** save by voice (private by default, or "share with family"), search by asking, **forget by voice**, keep the original voice of a story, read aloud, share/unshare, delete, export.
 - **Reminders, promise tracking** ("Rohan promised to call me on Sunday") and **tasks**; "What did I miss?" digest.
-- **SOS** button: confirm, then alerts the whole family (delivery simulated).
+- **SOS** button: confirm, then alerts the whole family (delivered to the other phones through the server).
 - **Elder-friendly:** big mic, text size (3 steps), voice speed, choice of phone voice.
 - **Installable** (PWA) with offline shell; Docker image included.
 
@@ -37,27 +37,34 @@ For the most natural sound on Android/Chrome, install Google's text-to-speech vo
 5. *"Remind me to take my medicine in 1 minute"* → the reminder speaks aloud.
 6. Memories tab: share / make private / delete. Family tab: add member, change language, delete my data.
 
-## What is real vs simulated
-| Real | Simulated |
-|---|---|
-| Speech to text and spoken replies in 11 languages, via browser APIs and Google's public voice/translation endpoints | Other family members' phones (you switch user on one device) |
-| Recording and playback of the original voice message | Delivery over a network, SMS/WhatsApp alerts (shown as a toast) |
-| Intent understanding for send / remember / remind / ask / reply check (rule-based phrases, not an AI model) | Family invites and group codes |
-| Memory save, search, private/shared, delete | Login and accounts (3 sample accounts) |
-| Reminders with a spoken alarm (while the app is open) | Translation falls back to a tiny demo phrase list when the free MyMemory API is unreachable (labelled "simulated") |
-| Message status tracking, driven by the receiver's actions | |
+## Run it (no keys)
+`docker compose up --build` then open http://localhost:3000. A Node server serves the app and a small family API
+(`lib/api.js`); accounts and family data are kept in a Docker volume. Without Docker: `npm install && npm start`.
 
-Everything is stored in the browser (`localStorage`); there is no backend and no data leaves the device
-except text sent to the translation API and to the browser's speech service.
+**Demo logins** (one tap on the login screen): `savitri`, `rohan`, `meera`, `arjun`, password `demo123`, family code `DEMO-1234`.
+Open two browsers, log in as two different people, and messages, SOS, check-ins and shared memories travel between them.
+Anyone can also register and create a family or join one with its code.
+
+## What is real vs simulated
+| Real | Not built / limited |
+|---|---|
+| Accounts: register/login, scrypt password hashes, signed 30-day tokens, family create/join by code | Push notifications when the app is fully closed, SMS (need paid/key services) |
+| Messages, SOS (with map link), "I am fine" check-ins, medicine taken/missed, shared memories synced between phones through the server; private memories never leave their owner | Original voice recording is stored only on the sender's phone; text and translations are delivered |
+| New messages are read aloud automatically in the receiver's language and shown as a notification | Understanding is rule-based phrases (English/Hindi, others via translation), not an AI model |
+| "Family today" strip: who checked in, whether medicines were taken | Translation needs internet; offline, safety messages use built-in wording in 11 languages |
+| Backup via the phone share sheet (choose Google Drive) and restore | |
+| Speech to text and spoken replies in 11 languages; several commands in one sentence | |
+
+Storage: Docker uses files in `/app/data`; the live Vercel site uses a private Vercel Blob store; Upstash Redis is supported too.
+All secrets (translation keys, token secret, storage tokens) live only in the hosting environment; `.env.example` has empty placeholders.
 
 ## Known limits
-- Speech recognition needs Chrome/Edge and internet. Some phones cannot record the original voice and
-  recognise speech at once; if so, turn off "Keep my original voice recording" in the Family tab.
-- Intent parsing handles common phrasings only. Reminders fire only while the app is open.
-- Messages do not sync between devices (needs a backend: planned next).
+- Speech recognition needs Chrome/Edge and internet. If the original voice cannot be recorded together with speech, leave "Keep my original voice recording" off.
+- Intent parsing handles common phrasings only. Alarms ring only while the app is open.
+- Sync polls every 5 seconds; two edits to the same item at once resolve to the latest.
 
 ## Update: voices, batching, practical features
-- **Voices**: `/api/tts` (Vercel function, Microsoft neural voices via `msedge-tts`; optional `GOOGLE_TTS_API_KEY` / `ELEVENLABS_API_KEY`). Client chain: server → Google online voice → phone voice only if it matches the language. Punjabi has no server voice. `Family > Check voices` shows what works. The Docker build serves only static files, so it has no `/api/tts`.
+- **Voices**: `/api/tts` (Vercel function, Microsoft neural voices via `msedge-tts`; optional `GOOGLE_TTS_API_KEY` / `ELEVENLABS_API_KEY`). Client chain: server → Google online voice → phone voice only if it matches the language. Punjabi has no server voice. `Family > Check voices` shows what works. The Docker server also serves `/api/tts` and `/api/translate`.
 - **Multiple instructions** in one sentence are split, confirmed once, and sent to each relative in their language.
 - **Emergency alert / "I am fine today"** use built-in wording in all 11 languages (no network needed).
 - **Practical**: add/edit/delete memories, reminders, medicines (daily/weekly, snooze, taken, family alert after 30 min), tasks; remove members; delete messages; phone numbers with call/WhatsApp buttons; dictation in forms.
