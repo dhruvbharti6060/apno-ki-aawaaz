@@ -125,3 +125,8 @@ nav button.on i{transform:translateY(-1px)}
 .authtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.authtabs{margin:4px 0}.authwrap{z-index:60}.modal{z-index:70}
 .authwrap[hidden],.syncdot[hidden]{display:none!important}
 .iconbtn[hidden]{display:none!important}
+
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.quick .btn{flex:1 1 auto;padding:10px 12px;font-size:.9rem}
+.mini{background:none;border:0;font-size:1rem;cursor:pointer;padding:0 2px}.fchip a{text-decoration:none}
+html[data-simple="1"] nav [data-tab="mems"],html[data-simple="1"] nav [data-tab="about"],html[data-simple="1"] #examples,html[data-simple="1"] .typebox{display:none}
+html[data-simple="1"] .mic{transform:scale(1.15)}html[data-simple="1"] .sos{font-size:1.25rem;padding:20px}

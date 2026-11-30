@@ -58,6 +58,9 @@ Anyone can also register and create a family or join one with its code.
 Storage: Docker uses files in `/app/data`; the live Vercel site uses a private Vercel Blob store; Upstash Redis is supported too.
 All secrets (translation keys, token secret, storage tokens) live only in the hosting environment; `.env.example` has empty placeholders.
 
+## Understanding speech
+Logged-in users' sentences go to `/api/v1?op=understand`, where an LLM (Groq, Mistral as backup; keys only in the hosting environment) returns structured actions: messages (one per person), calendar events with invites, medicine schedules, reminders, tasks, memories, status questions, check-ins. If no key is set or the service is down, the built-in phrase rules in `app.js` handle the sentence. Calendar events open Google Calendar with the details filled in (no Google keys needed).
+
 ## Known limits
 - Speech recognition needs Chrome/Edge and internet. If the original voice cannot be recorded together with speech, leave "Keep my original voice recording" off.
 - Intent parsing handles common phrasings only. Alarms ring only while the app is open.

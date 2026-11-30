@@ -19,7 +19,7 @@ const T = {
   en: {
     speak: 'Tap and speak', listening: 'Listening… tap to stop', type: 'Or type instead', go: 'Go',
     tabs: { home: 'Talk', msgs: 'Messages', mems: 'Memories', rems: 'To-do', fam: 'Family', about: 'About' },
-    au: { title: 'Welcome', sub: 'Your family\'s voice, delivered to their phones.', user: 'Username', pass: 'Password', login: 'Log in', reg: 'Create account', demoH: 'Try the demo family (one tap)', demoN: 'Password for all demo users: demo123 · Family code DEMO-1234', guest: 'Use offline on this phone only', name: 'Your name', lang: 'Your language', rel: 'You are the family\'s…', famNew: 'Start a new family', famJoin: 'Join with a family code', famName: 'Family name', code: 'Family code', phone: 'Phone number (optional)', toReg: 'New here? Create an account', toLogin: 'Already have an account? Log in', wait: 'Please wait…', out: 'Log out', signed: 'Signed in as', cloud: 'Synced with your family', offline: 'Offline, will sync later', backup: 'Back up / save to Drive', restore: 'Restore backup', autoRead: 'Read new messages aloud automatically', inviteWa: 'Invite on WhatsApp', famToday: 'Family today', bkDone: 'Backup ready. Choose Google Drive in the share sheet.', bkRestored: 'Backup restored.', bad: 'That file is not an APNO backup.' },
+    au: { title: 'Welcome', sub: 'Your family\'s voice, delivered to their phones.', user: 'Username', pass: 'Password', login: 'Log in', reg: 'Create account', demoH: 'Try the demo family (one tap)', demoN: 'Password for all demo users: demo123 · Family code DEMO-1234', guest: 'Use offline on this phone only', name: 'Your name', lang: 'Your language', rel: 'You are the family\'s…', famNew: 'Start a new family', famJoin: 'Join with a family code', famName: 'Family name', code: 'Family code', phone: 'Phone number (optional)', toReg: 'New here? Create an account', toLogin: 'Already have an account? Log in', wait: 'Please wait…', out: 'Log out', signed: 'Signed in as', cloud: 'Synced with your family', offline: 'Offline, will sync later', backup: 'Back up / save to Drive', restore: 'Restore backup', autoRead: 'Read new messages aloud automatically', inviteWa: 'Invite on WhatsApp', famToday: 'Family today', myDay: 'My day', shareLoc: 'Share my location', install: 'Install app', nudge: 'Ask to check in', simple: 'Simple mode (big buttons, fewer tabs)', qrOk: '👍 OK, got it', qrCall: '📞 I will call you', qrThanks: '🙏 Thank you', qrYes: '✅ Yes', qrNo: '❌ No', rsvpYes: '✅ I am coming', rsvpNo: '❌ I cannot come', nudgeText: 'Please tap “I am fine today” when you can.', locText: 'I am here:', locFail: 'Could not get the location. Allow location for this site.', nudged: 'Asked to check in.', locSent: 'Location sent to the family.', replied: 'Reply sent.', bkDone: 'Backup ready. Choose Google Drive in the share sheet.', bkRestored: 'Backup restored.', bad: 'That file is not an APNO backup.' },
     hello: n => `Hello ${n}. Tap the big button and speak.`,
     ex: ['Tell my son that I need him to call me this Sunday', 'Remember that Dadaji\'s birthday is on 14 March', 'When is Dadaji\'s birthday?', 'Remind me to take my medicine in 1 minute', 'Rohan promised to call me on Sunday', 'Did my son reply?', 'What did I miss?', 'Read my messages'],
     noSpeech: 'Voice input is not supported on this browser. Please use Chrome, or type below.',
@@ -65,6 +65,8 @@ const T = {
     replyingTo: n => `Replying to ${n}. Speak your message.`, tryVoice: 'Test voice', checkVoices: 'Check voices', noVoice: n => `No voice is available for ${n} right now, so I am only showing the text.`, builtin: 'built-in translation',
     bTell: (n, m) => `tell ${n}: "${m}"`, bRemind: m => `remind you: ${m}`, bTask: m => `add task: ${m}`, bRem2: m => `remember: ${m}`,
     bEvent: (t, w, who) => `put "${t}" in your calendar for ${w}${who ? ' and invite ' + who : ''}`, bMed: (m, t) => `set medicine reminders: ${m} at ${t}`, bComm: (w, t) => `note that ${w}: ${t}`,
+    statLine: (n, ok, tk, ms, hm) => `${n}: ${ok ? 'checked in ' + ok : 'has not checked in today'}${hm ? '; medicines taken ' + tk + (ms ? ', missed ' + ms : '') : ''}.`, noOthers: 'There is nobody else in the family yet.',
+    dayHi: n => `Good ${new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 17 ? 'afternoon' : 'evening'} ${n}.`, dayMsg: n => n ? `You have ${n} new messages.` : 'No new messages.', dayRem: (n, list) => n ? `Coming up: ${list}.` : 'Nothing is due today.', dayTask: n => n ? `${n} tasks are pending.` : '',
     evSaved: (t, w, who) => `Calendar entry saved: ${t}, ${w}.${who ? ' Invite sent to ' + who + '.' : ''}`, medSaved: (m, t) => `Medicine reminders set: ${m} at ${t}.`, calBtn: 'Add to Google Calendar', evAdded: 'Added to your reminders and calendar.', noUnderstand: 'I could not understand that. Please say it again.',
     batchAsk: (n, list) => `I will do ${n} things: ${list}. Shall I go ahead? Say yes or no.`, batchDone: n => `Done. ${n} things taken care of.`,
     addMem: 'Add a memory', memPh: 'Type or dictate a memory…', shareFam: 'Share with family', saveBtn: 'Save', editBtn: 'Edit', editAsk: 'Edit this memory',
@@ -78,7 +80,7 @@ const T = {
   hi: {
     speak: 'दबाएँ और बोलें', listening: 'सुन रहा हूँ… रोकने के लिए दबाएँ', type: 'या लिखकर बताएँ', go: 'भेजें',
     tabs: { home: 'बोलें', msgs: 'संदेश', mems: 'यादें', rems: 'काम', fam: 'परिवार', about: 'जानकारी' },
-    au: { title: 'स्वागत है', sub: 'आपके परिवार की आवाज़, उनके फ़ोन तक।', user: 'यूज़रनेम', pass: 'पासवर्ड', login: 'लॉग इन', reg: 'खाता बनाएँ', demoH: 'डेमो परिवार आज़माइए (एक टैप)', demoN: 'सभी डेमो खातों का पासवर्ड: demo123 · परिवार कोड DEMO-1234', guest: 'सिर्फ़ इसी फ़ोन पर बिना खाते के चलाएँ', name: 'आपका नाम', lang: 'आपकी भाषा', rel: 'आप परिवार के…', famNew: 'नया परिवार बनाएँ', famJoin: 'परिवार कोड से जुड़ें', famName: 'परिवार का नाम', code: 'परिवार कोड', phone: 'फ़ोन नंबर (वैकल्पिक)', toReg: 'नए हैं? खाता बनाइए', toLogin: 'खाता है? लॉग इन कीजिए', wait: 'ज़रा रुकिए…', out: 'लॉग आउट', signed: 'लॉग इन:', cloud: 'परिवार के साथ सिंक हो रहा है', offline: 'ऑफ़लाइन, बाद में सिंक होगा', backup: 'बैकअप / Drive में सेव करें', restore: 'बैकअप वापस लाएँ', autoRead: 'नए संदेश अपने आप सुनाएँ', inviteWa: 'WhatsApp पर बुलाएँ', famToday: 'आज परिवार', bkDone: 'बैकअप तैयार है। शेयर में Google Drive चुनिए।', bkRestored: 'बैकअप वापस आ गया।', bad: 'यह फ़ाइल APNO बैकअप नहीं है।' },
+    au: { title: 'स्वागत है', sub: 'आपके परिवार की आवाज़, उनके फ़ोन तक।', user: 'यूज़रनेम', pass: 'पासवर्ड', login: 'लॉग इन', reg: 'खाता बनाएँ', demoH: 'डेमो परिवार आज़माइए (एक टैप)', demoN: 'सभी डेमो खातों का पासवर्ड: demo123 · परिवार कोड DEMO-1234', guest: 'सिर्फ़ इसी फ़ोन पर बिना खाते के चलाएँ', name: 'आपका नाम', lang: 'आपकी भाषा', rel: 'आप परिवार के…', famNew: 'नया परिवार बनाएँ', famJoin: 'परिवार कोड से जुड़ें', famName: 'परिवार का नाम', code: 'परिवार कोड', phone: 'फ़ोन नंबर (वैकल्पिक)', toReg: 'नए हैं? खाता बनाइए', toLogin: 'खाता है? लॉग इन कीजिए', wait: 'ज़रा रुकिए…', out: 'लॉग आउट', signed: 'लॉग इन:', cloud: 'परिवार के साथ सिंक हो रहा है', offline: 'ऑफ़लाइन, बाद में सिंक होगा', backup: 'बैकअप / Drive में सेव करें', restore: 'बैकअप वापस लाएँ', autoRead: 'नए संदेश अपने आप सुनाएँ', inviteWa: 'WhatsApp पर बुलाएँ', famToday: 'आज परिवार', myDay: 'मेरा दिन', shareLoc: 'मेरी लोकेशन भेजें', install: 'ऐप इंस्टॉल करें', nudge: 'हाल पूछें', simple: 'सरल मोड (बड़े बटन, कम टैब)', qrOk: '👍 ठीक है, समझ गया', qrCall: '📞 मैं फ़ोन करूँगा', qrThanks: '🙏 धन्यवाद', qrYes: '✅ हाँ', qrNo: '❌ नहीं', rsvpYes: '✅ मैं आ रहा हूँ', rsvpNo: '❌ मैं नहीं आ पाऊँगा', nudgeText: 'जब हो सके, “आज मैं ठीक हूँ” दबा दीजिए।', locText: 'मैं यहाँ हूँ:', locFail: 'लोकेशन नहीं मिली। इस साइट को लोकेशन की अनुमति दीजिए।', nudged: 'हाल पूछ लिया।', locSent: 'लोकेशन परिवार को भेज दी।', replied: 'जवाब भेज दिया।', bkDone: 'बैकअप तैयार है। शेयर में Google Drive चुनिए।', bkRestored: 'बैकअप वापस आ गया।', bad: 'यह फ़ाइल APNO बैकअप नहीं है।' },
     hello: n => `नमस्ते ${n}। बड़ा बटन दबाइए और बोलिए।`,
     ex: ['बेटे को बोलो कि इस रविवार मुझे फ़ोन करे', 'याद रखो कि दादाजी का जन्मदिन 14 मार्च को है', 'दादाजी का जन्मदिन कब है?', 'मुझे 1 मिनट में दवाई लेने की याद दिलाओ', 'रोहन ने वादा किया है कि रविवार को फ़ोन करेगा', 'क्या बेटे ने जवाब दिया?', 'क्या नया है?', 'मेरे संदेश सुनाओ'],
     noSpeech: 'इस ब्राउज़र में बोलकर काम नहीं होता। Chrome इस्तेमाल करें, या नीचे लिखें।',
@@ -124,6 +126,8 @@ const T = {
     replyingTo: n => `${n} को जवाब दे रहे हैं। अपना संदेश बोलिए।`, tryVoice: 'आवाज़ जाँचें', checkVoices: 'आवाज़ें जाँचें', noVoice: n => `अभी ${n} के लिए कोई आवाज़ नहीं है, इसलिए सिर्फ़ लिखा हुआ दिखा रहा हूँ।`, builtin: 'अंतर्निहित अनुवाद',
     bTell: (n, m) => `${n} से कहूँगा: "${m}"`, bRemind: m => `आपको याद दिलाऊँगा: ${m}`, bTask: m => `काम जोड़ूँगा: ${m}`, bRem2: m => `याद रखूँगा: ${m}`,
     bEvent: (t, w, who) => `"${t}" को कैलेंडर में ${w} के लिए डालूँगा${who ? ' और ' + who + ' को बुलाऊँगा' : ''}`, bMed: (m, t) => `दवा के रिमाइंडर लगाऊँगा: ${m}, ${t} बजे`, bComm: (w, t) => `नोट करूँगा कि ${w}: ${t}`,
+    statLine: (n, ok, tk, ms, hm) => `${n}: ${ok ? ok + ' बजे हाल बताया' : 'आज हाल नहीं बताया'}${hm ? '; दवा ली ' + tk + (ms ? ', छूटी ' + ms : '') : ''}।`, noOthers: 'परिवार में अभी कोई और नहीं है।',
+    dayHi: n => `${new Date().getHours() < 12 ? 'सुप्रभात' : new Date().getHours() < 17 ? 'नमस्ते' : 'शुभ संध्या'} ${n}।`, dayMsg: n => n ? `आपके ${n} नए संदेश हैं।` : 'कोई नया संदेश नहीं है।', dayRem: (n, list) => n ? `आज आगे: ${list}।` : 'आज कुछ बाकी नहीं है।', dayTask: n => n ? `${n} काम बाकी हैं।` : '',
     evSaved: (t, w, who) => `कैलेंडर में जुड़ गया: ${t}, ${w}।${who ? ' ' + who + ' को न्योता भेज दिया।' : ''}`, medSaved: (m, t) => `दवा के रिमाइंडर लग गए: ${m}, ${t} बजे।`, calBtn: 'Google Calendar में जोड़ें', evAdded: 'आपके रिमाइंडर और कैलेंडर में जुड़ गया।', noUnderstand: 'मैं समझ नहीं पाया। कृपया फिर से बोलिए।',
     batchAsk: (n, list) => `मैं ${n} काम करूँगा: ${list}। क्या आगे बढ़ूँ? हाँ या नहीं बोलिए।`, batchDone: n => `हो गया। ${n} काम निपट गए।`,
     addMem: 'याद जोड़ें', memPh: 'यहाँ लिखें या बोलकर लिखवाएँ…', shareFam: 'परिवार के साथ साझा करें', saveBtn: 'सहेजें', editBtn: 'बदलें', editAsk: 'इस याद को बदलें',
@@ -584,6 +588,9 @@ async function handle(raw) {
       S.pending = { kind: 'send', lang: srcLang, items: p.items }; save(); return doSend();
     }
     case 'unclear': return say(l.noUnderstand);
+    case 'status': return say(statusFor(p.who));
+    case 'briefing': return myDay();
+    case 'location': return shareLocation();
     case 'replyCheck': return replyCheck(p);
     case 'readMsgs': return readMsgs();
     case 'digest': {
@@ -686,6 +693,8 @@ async function understand(raw) {
 function fromActions(a) {
   const U = id => id === 'all' ? 'all' : user(id) || null, single = a.length === 1 ? a[0] : null;
   if (single && ['listRem', 'listPend', 'digest', 'listMem', 'readMsgs', 'sos'].includes(single.type)) return { type: single.type };
+  if (single && ['briefing', 'location'].includes(single.type)) return { type: single.type };
+  if (single && single.type === 'status') return { type: 'status', who: single.who || null };
   if (single && single.type === 'replyCheck') return { type: 'replyCheck', who: user(single.who), statusOnly: single.statusOnly };
   if (single && single.type === 'forget') return { type: 'forget', q: single.q };
   if (single && single.type === 'ask') return { type: 'ask', q: single.q };
@@ -899,6 +908,7 @@ function msgCard(m, incoming) {
       <button class="btn alt" data-act="orig" data-id="${m.id}">▶ ${l.playOrig}${m.hasAudio ? '' : ' (TTS)'}</button>
       <button class="btn alt" data-act="tr" data-id="${m.id}">🔊 ${l.playTr}</button>
       ${m.ack ? '' : `<button class="btn green" data-act="ack" data-id="${m.id}">${l.gotIt}</button>`}
+      ${(m.ev ? ['rsvpYes', 'rsvpNo'] : ['qrOk', 'qrCall', 'qrThanks']).map(k => `<button class="btn alt tog" data-act="qr" data-k="${k}" data-to="${esc(m.from)}">${esc(l.au[k])}</button>`).join('')}
       <button class="btn" data-act="reply" data-id="${m.id}">🎤 ${l.reply}</button></div>`
       : steps(m) + `<div class="row"><button class="btn wa tog" data-act="wa" data-id="${m.id}">💬 ${l.wa}</button></div>`}
     <div class="row"><button class="btn red tog" data-act="msgdel" data-id="${m.id}">${l.delMsg}</button></div>
@@ -977,6 +987,7 @@ function renderFam() {
     <div class="meta" style="margin-top:12px">${l.voiceFor} (${lang(S.ui).n})</div><select class="f" id="voicesel">${voiceOptions()}</select>
     <div class="row"><button class="btn alt" data-act="testvoice">🔊 ${l.tryVoice}</button><button class="btn alt" data-act="vcheck">🩺 ${l.checkVoices}</button></div><div id="vc"></div>
     <label style="display:block;margin-top:12px"><input type="checkbox" id="keepvoice" ${S.set.keepVoice ? 'checked' : ''}> ${l.keepVoice}</label>
+    <label style="display:block;margin-top:8px"><input type="checkbox" id="simplemode" ${S.set.simple ? 'checked' : ''}> ${esc(au.simple)}</label>
     <label style="display:block;margin-top:8px"><input type="checkbox" id="autoread" ${S.set.autoRead !== false ? 'checked' : ''}> ${esc(au.autoRead)}</label></div>
   <div class="row"><button class="btn" data-act="backup">☁️ ${esc(au.backup)}</button><label class="btn alt" style="cursor:pointer">⬆ ${esc(au.restore)}<input type="file" id="restorefile" accept="application/json" hidden></label></div>
   <div class="row"><button class="btn alt" data-act="export">⬇ ${l.exportData}</button><button class="btn red" data-act="wipe">${l.wipe}</button></div>`;
@@ -1002,6 +1013,10 @@ function renderAbout() {
     ['Messages, SOS, check-ins, shared memories and medicine status between different phones', 1, 'Synced through our server every few seconds. New messages are read aloud automatically and show a notification when the app is in the background tab. Private memories never leave their owner.'],
     ['Family today strip', 1, 'Shows who checked in today and whether medicines were taken or missed, so nobody has to ask.'],
     ['Backup to Google Drive', 1, 'Uses the phone share sheet (pick Drive) to save a backup file, and restores it later. No Google login or key inside the app.'],
+    ['Understands natural speech (Groq AI) in 11 languages', 1, 'One sentence can carry several instructions to different people. It sends one message per person, creates calendar events with invites, medicine schedules, reminders, tasks and memories. Without the AI key the app falls back to built-in phrase rules.'],
+    ['Calendar invites and RSVP', 1, 'Events are saved as reminders and sent to the family with an Add to Google Calendar button. Invitees answer coming or not coming in one tap.'],
+    ['One-tap replies, nudge, my day, share location', 1, 'Quick answers in the receiver\'s language; a bell to ask someone to check in; a spoken summary of the day; a map link to the whole family. Ask by voice: has Dadi taken her medicine?'],
+    ['Simple mode and install', 1, 'Fewer tabs and bigger buttons for older users; install to the home screen from the browser.'],
     ['Push notifications when the app is fully closed, SMS', 0, 'Not built: needs paid or key-based services. Open the app (or keep it in a tab) to receive. The WhatsApp button covers urgent cases.'],
     ['Voice messages as audio between phones', 0, 'Text and translated text are delivered. The optional original-voice recording stays on the sender\'s phone.']
   ];
@@ -1012,6 +1027,7 @@ function renderHome() {
   if (!$('#reply').textContent) $('#reply').textContent = l.hello(uname(me()));
   $('#mic-label').textContent = listening ? (micPaused ? l.paused : l.listenStop) : l.speak;
   $('#fstrip').innerHTML = strip();
+  $('#quick').innerHTML = `<button class="btn alt" data-act="myday">🌅 ${esc(l.au.myDay)}</button><button class="btn alt" data-act="shareloc">📍 ${esc(l.au.shareLoc)}</button>${deferredInstall ? `<button class="btn alt" data-act="install">⬇ ${esc(l.au.install)}</button>` : ''}`;
   $('#t-type').textContent = l.type; $('#t-go').textContent = l.go; $('#sos').textContent = l.sosBtn; $('#imok').textContent = l.imOk;
   $('#examples').innerHTML = l.ex.map(e => `<button data-ex="${esc(e)}">“${esc(e)}”</button>`).join('');
 }
@@ -1029,6 +1045,7 @@ async function ensureNames() {                       // show each member's name 
 function render() {
   const l = L();
   document.documentElement.lang = S.ui; document.documentElement.style.fontSize = (16 * S.set.scale) + 'px';
+  document.documentElement.dataset.simple = S.set.simple ? '1' : '';
   document.documentElement.dataset.theme = S.set.theme; const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = S.set.theme === 'light' ? '#f4f3ee' : '#0d0e11';
   $('#themebtn').textContent = S.set.theme === 'light' ? '🌙' : '☀️'; $('#themebtn').title = l.themeSw;
   $('#langname').textContent = lang(S.ui).n;
@@ -1099,6 +1116,11 @@ document.addEventListener('click', e => {
   if (act === 'rmmember') { const u = user(id); if (u && u.id !== S.me) { S.users = S.users.filter(y => y.id !== id); S.messages = S.messages.filter(y => y.from !== id && y.to !== id); save(); render(); } }
   if (act === 'imok') imOk();
   if (act === 'medtaken' || act === 'medsnooze') { medAnswer(id, act === 'medtaken'); }
+  if (act === 'myday') return myDay();
+  if (act === 'shareloc') return shareLocation();
+  if (act === 'nudge') return quickMsg(id, 'nudgeText');
+  if (act === 'qr') return quickMsg(t.dataset.to, t.dataset.k);
+  if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall = null; return render(); }
   if (act === 'evadd') { const mm = S.messages.find(y => y.id === id); if (mm && mm.ev && !S.reminders.some(r => r.ev && r.ev.start === mm.ev.start && r.text === mm.ev.title && r.owner === S.me)) { S.reminders.push({ id: rid(), owner: S.me, kind: 'reminder', text: mm.ev.title, when: fmtWhen(mm.ev.start), dueAt: Math.max(nowTs() + 5000, mm.ev.start - 15 * 60000), ev: mm.ev, done: false, fired: false, t: nowTs() }); save(); } toast(L().evAdded); return; }
   if (act === 'remdone') { const x = S.reminders.find(y => y.id === id); x.done = !x.done; save(); renderRems(); }
   if (act === 'remdel') { S.reminders = S.reminders.filter(y => y.id !== id); save(); renderRems(); }
@@ -1188,6 +1210,7 @@ setInterval(() => {
 /* ---------- accounts + family sync (real server: /api/v1) ---------- */
 const COLLS = ['users', 'messages', 'reminders', 'memories'];
 const fp = it => JSON.stringify(it, (k, v) => k[0] === '_' ? undefined : v);
+let deferredInstall = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; if (typeof render === 'function') try { render(); } catch (x) {} });
 let syncing = false, syncTimer = null, again = false, firstPull = true, announced = new Set(), online = true;
 async function api(op, body) {
   const r = await fetch('/api/v1?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
@@ -1247,7 +1270,7 @@ async function enter(res) {
   const m = me(); if (m && m.lang) S.ui = m.lang;
   persist(); $('#auth').hidden = true; $('#reply').textContent = ''; render(); loadOverlay(S.ui);
   try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
-  speak(L().hello(uname(me())));
+  await myDay();
 }
 function logout() {
   const set = S.set, ui = S.ui; S = seed(); S.set = set; S.ui = ui; persist(); firstPull = true; announced = new Set(); setDot();
@@ -1298,11 +1321,39 @@ function wellbeing() {
     return { u, ok: u.lastOk && u.lastOk >= d0 ? u.lastOk : null, taken: logs.filter(x => x.s === 'taken').length, missed: logs.filter(x => x.s === 'missed').length, hasMeds: meds.length > 0, late: new Date().getHours() >= 10 };
   });
 }
+function statusFor(who) {
+  const l = L(), w = wellbeing().filter(x => !who || x.u.id === who);
+  if (!w.length) return l.noOthers;
+  return w.map(x => l.statLine(uname(x.u), x.ok ? new Date(x.ok).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '', x.taken, x.missed, x.hasMeds)).join(' ');
+}
+async function myDay() {
+  const l = L(), d0 = new Date(); d0.setHours(23, 59, 59, 999);
+  const inbox = S.messages.filter(m => m.to === S.me && !m.heard).length;
+  const due = S.reminders.filter(r => r.owner === S.me && !r.done && r.kind === 'reminder' && r.dueAt && r.dueAt <= d0.getTime()).sort((a, b) => a.dueAt - b.dueAt);
+  const tasks = S.reminders.filter(r => r.owner === S.me && !r.done && r.kind === 'task').length;
+  const list = due.slice(0, 5).map(r => (r.med ? '💊 ' : '') + r.text + ' ' + new Date(r.dueAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })).join(', ');
+  const others = wellbeing(); const quiet = others.filter(x => !x.ok && x.late).map(x => uname(x.u));
+  const fam = quiet.length ? (S.ui === 'hi' ? quiet.join(', ') + ' ने आज हाल नहीं बताया।' : quiet.join(', ') + ' has not checked in today.') : '';
+  return say([l.dayHi(uname(me())), l.dayMsg(inbox), l.dayRem(due.length, list), l.dayTask(tasks), fam].filter(Boolean).join(' '));
+}
+async function shareLocation() {
+  const l = L(), loc = await whereAmI(); if (!loc) return say(l.locFail);
+  for (const to of S.users.filter(u => u.id !== S.me)) { const tr = await translate(l.au.locText, S.ui, to.lang); S.messages.push({ id: rid(), from: S.me, to: to.id, lang: S.ui, text: l.au.locText + ' ' + loc, orig: null, tr: tr.text + ' ' + loc, trSrc: tr.src, hasAudio: false, urgent: false, t: nowTs(), delivered: DL(), heard: null, ack: null }); }
+  save(); render(); toast(sentToast('👪')); return say(l.au.locSent);
+}
+async function quickMsg(toId, key, extra) {            // one-tap reply or nudge, written in each person's language
+  const l = L(), to = user(toId); if (!to) return;
+  const en = { qrOk: 'OK, got it', qrCall: 'I will call you', qrThanks: 'Thank you', qrYes: 'Yes', qrNo: 'No', rsvpYes: 'I am coming', rsvpNo: 'I cannot come', nudgeText: 'Please tap “I am fine today” when you can.' }[key];
+  const mine = l.au[key].replace(/^[^\p{L}\p{N}]+/u, '').trim(), ico = (l.au[key].match(/^[^\p{L}\p{N}]+/u) || [''])[0].trim();
+  const tr = await translate(en, 'en', to.lang), body = (ico ? ico + ' ' : '') + (extra || '');
+  S.messages.push({ id: rid(), from: S.me, to: to.id, lang: S.ui, text: body + mine, orig: null, tr: body + tr.text, trSrc: tr.src, hasAudio: false, urgent: false, t: nowTs(), delivered: DL(), heard: null, ack: null });
+  save(); render(); toast(sentToast(uname(to)));
+}
 function strip() {
   const w = wellbeing(); if (!w.length) return '';
   return `<div class="meta">${esc(L().au.famToday)}</div><div class="fchips">` + w.map(x => {
     const bad = x.missed || (!x.ok && x.late), cls = bad ? 'bad' : x.ok ? 'good' : '';
-    return `<span class="fchip ${cls}"><b>${esc(uname(x.u))}</b> ${x.ok ? '✅ ' + ago(x.ok) : x.late ? '⚠️' : '·'}${x.hasMeds ? ' 💊' + x.taken + (x.missed ? ' ❗' + x.missed : '') : ''}</span>`;
+    return `<span class="fchip ${cls}"><b>${esc(uname(x.u))}</b> ${x.ok ? '✅ ' + ago(x.ok) : x.late ? '⚠️' : '·'}${x.hasMeds ? ' 💊' + x.taken + (x.missed ? ' ❗' + x.missed : '') : ''}${x.u.phone ? ` <a href="tel:${esc(x.u.phone)}" aria-label="call">📞</a>` : ''}${bad || !x.ok ? ` <button class="mini" data-act="nudge" data-id="${esc(x.u.id)}" title="${esc(L().au.nudge)}">🔔</button>` : ''}</span>`;
   }).join('') + '</div>';
 }
 async function backup() {
@@ -1324,7 +1375,8 @@ function restore(file) {
   r.readAsText(file);
 }
 document.addEventListener('click', e => { const t = e.target.closest('[data-auth]'); if (t) authAct(t); });
-document.addEventListener('change', e => { if (e.target.id === 'restorefile' && e.target.files[0]) restore(e.target.files[0]); if (e.target.id === 'autoread') { S.set.autoRead = e.target.checked; save(); } });
+document.addEventListener('change', e => { if (e.target.id === 'restorefile' && e.target.files[0]) restore(e.target.files[0]); if (e.target.id === 'autoread') { S.set.autoRead = e.target.checked; save(); }
+  if (e.target.id === 'simplemode') { S.set.simple = e.target.checked; save(); render(); } });
 setInterval(() => { if (S.auth) syncNow(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.auth) syncNow(); });
 
