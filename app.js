@@ -1203,7 +1203,7 @@ async function authAct(t) {
     else if (k === 'login') res = await api('login', { username: v('a-user'), password: $('#a-pass').value });
     else res = await api('register', { username: v('a-user'), password: $('#a-pass').value, name: v('a-name'), lang: v('a-lang'), relKey: v('a-rel'), rel: RELS[v('a-rel')] && RELS[v('a-rel')].en, phone: v('a-phone'), familyName: v('a-fname'), join: !$('#a-code').hidden ? v('a-code') : '' });
     await enter(res);
-  } catch (e) { msg(e.status ? e.message : (S.ui === 'hi' ? 'सर्वर तक नहीं पहुँचे। इंटरनेट देखिए।' : 'Cannot reach the server. Check the internet.')); }
+  } catch (e) { msg(e.status ? e.message : (e instanceof TypeError && /fetch|network/i.test(e.message) ? (S.ui === 'hi' ? 'सर्वर तक नहीं पहुँचे। इंटरनेट देखिए।' : 'Cannot reach the server. Check the internet.') : 'Error: ' + e.message)); console.error(e); }
 }
 /* what the family can see at a glance */
 function wellbeing() {
