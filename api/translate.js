@@ -87,6 +87,15 @@ async function lingva2(text, from, to) {
 
 // Groq (LLM translation, fast). Key comes only from the GROQ_API_KEY environment variable; it is never in the code.
 const NAMES = { en: 'English', hi: 'Hindi', bn: 'Bengali', ta: 'Tamil', te: 'Telugu', mr: 'Marathi', gu: 'Gujarati', kn: 'Kannada', ml: 'Malayalam', pa: 'Punjabi (Gurmukhi script)', ur: 'Urdu' };
+const SYS = (from, to) => 'You are a translation engine for family messages. Translate the user text from ' + NAMES[from] + ' to ' + NAMES[to] + ' in natural, polite, spoken style. Keep names, numbers and times unchanged. Keep the same number of lines. Output ONLY the translation, with no quotes, notes or explanations.';
+async function chat(url, key, model, text, from, to) {      // any OpenAI-compatible chat endpoint
+  const r = await T(14000, fetch(url, { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
+    body: JSON.stringify({ model, temperature: 0, max_tokens: 1500, messages: [{ role: 'system', content: SYS(from, to) }, { role: 'user', content: text }] }) }));
+  if (!r.ok) { const e = new Error(r.status + ' (' + model + ')'); e.status = r.status; throw e; }
+  const j = await r.json(), o = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+  if (!o) throw new Error('empty'); return o.trim().replace(/^["“]|["”]$/g, '');
+}
+// --- Groq: models get retired, so choose one that exists right now
 let groqModel = null;
 const GROQ_PREFER = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'meta-llama/llama-4-maverick-17b-128e-instruct', 'qwen/qwen3-32b', 'meta-llama/llama-4-scout-17b-16e-instruct', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant'];
 async function groqModels() {
@@ -94,33 +103,65 @@ async function groqModels() {
   if (!r.ok) throw new Error('groq models ' + r.status);
   return ((await r.json()).data || []).map(m => m.id);
 }
-async function pickGroqModel() {                    // models get retired; choose one that exists right now
-  if (process.env.GROQ_MODEL) return process.env.GROQ_MODEL;
-  if (groqModel) return groqModel;
-  const ids = await groqModels();
-  groqModel = GROQ_PREFER.find(m => ids.includes(m)) || ids.find(m => /llama|gpt-oss|qwen/.test(m) && !/guard|whisper|tts/.test(m));
-  if (!groqModel) throw new Error('no groq model');
-  return groqModel;
-}
 async function groq(text, from, to) {
   const k = process.env.GROQ_API_KEY; if (!k) throw new Error('no key');
-  const model = await pickGroqModel();
-  const r = await T(12000, fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST', headers: { authorization: 'Bearer ' + k, 'content-type': 'application/json' },
-    body: JSON.stringify({ model, temperature: 0, max_tokens: 1500, messages: [
-      { role: 'system', content: 'You are a translation engine for family messages. Translate the user text from ' + NAMES[from] + ' to ' + NAMES[to] + ' in natural, polite, spoken style. Keep names, numbers and times unchanged. Keep the same number of lines. Output ONLY the translation, with no quotes, notes or explanations.' },
-      { role: 'user', content: text }] })
-  }));
-  if (!r.ok) { if (r.status === 404 || r.status === 400) groqModel = null; throw new Error('groq ' + r.status + ' (' + model + ')'); }
-  const j = await r.json(), o = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-  if (!o) throw new Error('empty'); return o.trim().replace(/^["“]|["”]$/g, '');
+  if (!groqModel) {
+    if (process.env.GROQ_MODEL) groqModel = process.env.GROQ_MODEL;
+    else { const ids = await groqModels(); groqModel = GROQ_PREFER.find(m => ids.includes(m)) || ids.find(m => /llama|gpt-oss|qwen/.test(m) && !/guard|whisper|tts/.test(m)); }
+    if (!groqModel) throw new Error('no groq model');
+  }
+  try { return await chat('https://api.groq.com/openai/v1/chat/completions', k, groqModel, text, from, to); }
+  catch (e) { if (e.status === 404 || e.status === 400) groqModel = null; throw new Error('groq ' + e.message); }
+}
+// --- Mistral
+async function mistral(text, from, to) {
+  const k = process.env.MISTRAL_API_KEY; if (!k) throw new Error('no key');
+  try { return await chat('https://api.mistral.ai/v1/chat/completions', k, process.env.MISTRAL_MODEL || 'mistral-small-latest', text, from, to); }
+  catch (e) { throw new Error('mistral ' + e.message); }
+}
+// --- LLM7 (OpenAI-compatible gateway)
+async function llm7(text, from, to) {
+  const k = process.env.LLM7_API_KEY; if (!k) throw new Error('no key');
+  try { return await chat('https://api.llm7.io/v1/chat/completions', k, process.env.LLM7_MODEL || 'default', text, from, to); }
+  catch (e) { throw new Error('llm7 ' + e.message); }
+}
+// --- Cloudflare Workers AI (m2m100 translation model); account id is found from the token if not set
+let cfAccount = null;
+async function cfAccountId(k) {
+  if (process.env.CLOUDFLARE_ACCOUNT_ID) return process.env.CLOUDFLARE_ACCOUNT_ID;
+  if (cfAccount) return cfAccount;
+  const r = await T(8000, fetch('https://api.cloudflare.com/client/v4/accounts', { headers: { authorization: 'Bearer ' + k } }));
+  if (!r.ok) throw new Error('accounts ' + r.status);
+  const j = await r.json(); cfAccount = j.result && j.result[0] && j.result[0].id; if (!cfAccount) throw new Error('no account');
+  return cfAccount;
+}
+async function cloudflare(text, from, to) {
+  const k = process.env.CLOUDFLARE_API_TOKEN; if (!k) throw new Error('no key');
+  try {
+    const acc = await cfAccountId(k);
+    const one = async t => {
+      if (!t.trim()) return t;
+      const r = await T(12000, fetch('https://api.cloudflare.com/client/v4/accounts/' + acc + '/ai/run/@cf/meta/m2m100-1.2b', { method: 'POST', headers: { authorization: 'Bearer ' + k, 'content-type': 'application/json' }, body: JSON.stringify({ text: t, source_lang: from, target_lang: to }) }));
+      if (!r.ok) throw new Error(r.status);
+      const j = await r.json(), o = j.result && j.result.translated_text; if (!o) throw new Error('empty'); return o;
+    };
+    return (await Promise.all(text.split('\n').map(one))).join('\n');
+  } catch (e) { throw new Error('cloudflare ' + e.message); }
 }
 // Verified on the live deployment: clients5 and mymemory work for all 11 languages; google/gmobile answer 429; edge auth, lingva mirrors are dead.
-const PROVIDERS = [['groq', groq], ['gcloud', gcloud], ['clients5', gclients5], ['mymemory', mymemory], ['google', gweb], ['gmobile', gmobile], ['lingva', lingva]];
+const AI = [['groq', groq], ['mistral', mistral], ['llm7', llm7], ['cloudflare', cloudflare]];   // keyed providers, used in rotation
+const FREE = [['gcloud', gcloud], ['clients5', gclients5], ['mymemory', mymemory], ['google', gweb], ['gmobile', gmobile], ['lingva', lingva]];
+const PROVIDERS = [...AI, ...FREE];                                                           // used by the diagnostics
+let rr = 0;
+function chain() {                                  // round-robin over the AI providers that have a key, then the free ones
+  const have = AI.filter(([n]) => ({ groq: process.env.GROQ_API_KEY, mistral: process.env.MISTRAL_API_KEY, llm7: process.env.LLM7_API_KEY, cloudflare: process.env.CLOUDFLARE_API_TOKEN })[n]);
+  const k = have.length ? rr++ % have.length : 0;
+  return [...have.slice(k), ...have.slice(0, k), ...FREE];
+}
 const downUntil = {};                              // Google's web endpoint answers 429 when it rate-limits us: skip it for a while
 async function run(text, from, to) {
   const errs = [];
-  for (const [name, fn] of PROVIDERS) {
+  for (const [name, fn] of chain()) {
     if (downUntil[name] > Date.now()) continue;
     try { const out = (await fn(text, from, to)).trim();
       if (text.includes('\n') && out.split('\n').length !== text.split('\n').length) throw new Error('line count changed');
@@ -135,13 +176,13 @@ module.exports = async (req, res) => {
   if (q.models && process.env.GROQ_API_KEY) { try { return res.status(200).json({ models: await groqModels() }); } catch (e) { return res.status(200).json({ error: e.message }); } }
   if (q.diag) {
     const out = {}; const phrase = 'Please call me this Sunday';
-    await Promise.all(LANGS.filter(l => l !== 'en').map(async l => {
+    await Promise.all((q.diag === 'all' ? LANGS.filter(l => l !== 'en') : ['hi', 'ta', 'pa']).map(async l => {
       const per = {};
       await Promise.all(PROVIDERS.map(async ([n, fn]) => { try { per[n] = (await fn(phrase, 'en', l)).slice(0, 60); } catch (e) { per[n] = 'FAIL ' + e.message; } }));
       out[l] = per;
     }));
     const okAll = Object.values(out).every(p => Object.values(p).some(v => !String(v).startsWith('FAIL')));
-    return res.status(200).json({ ok: okAll, hasCloudKey: !!process.env.GOOGLE_TRANSLATE_API_KEY, hasGroqKey: !!process.env.GROQ_API_KEY, results: out });
+    return res.status(200).json({ ok: okAll, hasCloudKey: !!process.env.GOOGLE_TRANSLATE_API_KEY, keys: { groq: !!process.env.GROQ_API_KEY, mistral: !!process.env.MISTRAL_API_KEY, llm7: !!process.env.LLM7_API_KEY, cloudflare: !!process.env.CLOUDFLARE_API_TOKEN }, results: out });
   }
   const { from, to } = q, text = String(q.text || '');
   if (!LANGS.includes(from) || !LANGS.includes(to) || !text || text.length > 6000) return res.status(400).json({ error: 'bad request' });
