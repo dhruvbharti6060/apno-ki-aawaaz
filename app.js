@@ -64,6 +64,8 @@ const T = {
     wipe: 'Delete all my saved data', wiped: 'All your data was deleted.', chooseLang: 'Choose language',
     replyingTo: n => `Replying to ${n}. Speak your message.`, tryVoice: 'Test voice', checkVoices: 'Check voices', noVoice: n => `No voice is available for ${n} right now, so I am only showing the text.`, builtin: 'built-in translation',
     bTell: (n, m) => `tell ${n}: "${m}"`, bRemind: m => `remind you: ${m}`, bTask: m => `add task: ${m}`, bRem2: m => `remember: ${m}`,
+    bEvent: (t, w, who) => `put "${t}" in your calendar for ${w}${who ? ' and invite ' + who : ''}`, bMed: (m, t) => `set medicine reminders: ${m} at ${t}`, bComm: (w, t) => `note that ${w}: ${t}`,
+    evSaved: (t, w, who) => `Calendar entry saved: ${t}, ${w}.${who ? ' Invite sent to ' + who + '.' : ''}`, medSaved: (m, t) => `Medicine reminders set: ${m} at ${t}.`, calBtn: 'Add to Google Calendar', evAdded: 'Added to your reminders and calendar.', noUnderstand: 'I could not understand that. Please say it again.',
     batchAsk: (n, list) => `I will do ${n} things: ${list}. Shall I go ahead? Say yes or no.`, batchDone: n => `Done. ${n} things taken care of.`,
     addMem: 'Add a memory', memPh: 'Type or dictate a memory…', shareFam: 'Share with family', saveBtn: 'Save', editBtn: 'Edit', editAsk: 'Edit this memory',
     addRem: 'Add a reminder', remPh: 'What should I remind you about?', when: 'When', repeat: 'Repeat', rOnce: 'Once', rDaily: 'Every day', rWeekly: 'Every week',
@@ -121,6 +123,8 @@ const T = {
     wipe: 'मेरा सारा डेटा मिटाएँ', wiped: 'आपका सारा डेटा मिटा दिया गया।', chooseLang: 'भाषा चुनें',
     replyingTo: n => `${n} को जवाब दे रहे हैं। अपना संदेश बोलिए।`, tryVoice: 'आवाज़ जाँचें', checkVoices: 'आवाज़ें जाँचें', noVoice: n => `अभी ${n} के लिए कोई आवाज़ नहीं है, इसलिए सिर्फ़ लिखा हुआ दिखा रहा हूँ।`, builtin: 'अंतर्निहित अनुवाद',
     bTell: (n, m) => `${n} से कहूँगा: "${m}"`, bRemind: m => `आपको याद दिलाऊँगा: ${m}`, bTask: m => `काम जोड़ूँगा: ${m}`, bRem2: m => `याद रखूँगा: ${m}`,
+    bEvent: (t, w, who) => `"${t}" को कैलेंडर में ${w} के लिए डालूँगा${who ? ' और ' + who + ' को बुलाऊँगा' : ''}`, bMed: (m, t) => `दवा के रिमाइंडर लगाऊँगा: ${m}, ${t} बजे`, bComm: (w, t) => `नोट करूँगा कि ${w}: ${t}`,
+    evSaved: (t, w, who) => `कैलेंडर में जुड़ गया: ${t}, ${w}।${who ? ' ' + who + ' को न्योता भेज दिया।' : ''}`, medSaved: (m, t) => `दवा के रिमाइंडर लग गए: ${m}, ${t} बजे।`, calBtn: 'Google Calendar में जोड़ें', evAdded: 'आपके रिमाइंडर और कैलेंडर में जुड़ गया।', noUnderstand: 'मैं समझ नहीं पाया। कृपया फिर से बोलिए।',
     batchAsk: (n, list) => `मैं ${n} काम करूँगा: ${list}। क्या आगे बढ़ूँ? हाँ या नहीं बोलिए।`, batchDone: n => `हो गया। ${n} काम निपट गए।`,
     addMem: 'याद जोड़ें', memPh: 'यहाँ लिखें या बोलकर लिखवाएँ…', shareFam: 'परिवार के साथ साझा करें', saveBtn: 'सहेजें', editBtn: 'बदलें', editAsk: 'इस याद को बदलें',
     addRem: 'रिमाइंडर जोड़ें', remPh: 'किस बात की याद दिलाऊँ?', when: 'कब', repeat: 'दोहराएँ', rOnce: 'एक बार', rDaily: 'हर दिन', rWeekly: 'हर हफ़्ते',
@@ -158,7 +162,7 @@ const RELS = {
   daughter: R('Daughter|बेटी|মেয়ে|மகள்|కూతురు|मुलगी|દીકરી|ಮಗಳು|മകൾ|ਧੀ|بیٹی', ['daughter', 'बेटी', 'beti']),
   daughterinlaw: R('Daughter-in-law|बहू|পুত্রবধূ|மருமகள்|కోడలు|सून|વહુ|ಸೊಸೆ|മരുമകൾ|ਨੂੰਹ|بہو', ['daughter in law', 'daughter-in-law', 'bahu', 'बहू', 'बहु', 'बहुरानी']),
   soninlaw: R('Son-in-law|दामाद|জামাই|மருமகன்|అల్లుడు|जावई|જમાઈ|ಅಳಿಯ|മരുമകൻ|ਜਵਾਈ|داماد', ['son in law', 'son-in-law', 'damad', 'दामाद', 'जमाई']),
-  grandson: R('Grandson|पोता|নাতি|பேரன்|మనవడు|नातू|પૌત્ર|ಮೊಮ್ಮಗ|ചെറുമകൻ|ਪੋਤਾ|پوتا', ['grandson', 'पोता', 'नाती', 'pota']),
+  grandson: R('Grandson|पोता|নাতি|பேரன்|మనవడు|नातू|પૌત્ર|ಮೊಮ್ಮಗ|ചെറുമകൻ|ਪੋਤਾ|پوتا', ['grandson', 'पोता', 'पोते', 'नाती', 'pota']),
   granddaughter: R('Granddaughter|पोती|নাতনি|பேத்தி|మనవరాలు|नात|પૌત્રી|ಮೊಮ್ಮಗಳು|ചെറുമകൾ|ਪੋਤੀ|پوتی', ['granddaughter', 'पोती', 'नातिन', 'poti']),
   brother: R('Brother|भाई|ভাই|அண்ணன்|అన్న|भाऊ|ભાઈ|ಅಣ್ಣ|സഹോദരൻ|ਭਰਾ|بھائی', ['brother', 'भाई', 'भैया', 'bhai']),
   sister: R('Sister|बहन|বোন|அக்கா|అక్క|बहीण|બહેન|ಅಕ್ಕ|സഹോദരി|ਭੈਣ|بہن', ['sister', 'बहन', 'दीदी', 'didi']),
@@ -544,14 +548,17 @@ let pendingAudio = null, lastAudioPromise = null;
 async function handle(raw) {
   raw = (raw || '').trim();
   if (!raw) { say(L().didntGet); return; }
-  let text = raw, srcLang = S.ui;
-  if (needsTr(S.ui)) {                               // understand other languages by translating to English first
+  let text = raw, srcLang = S.ui, p = null;
+  if (S.auth && !S.pending && !S.replyTarget && parse(raw, true).type !== 'sos') {   // an LLM understands the sentence; the phrase rules below are the offline fallback
+    $('#reply').textContent = '…'; p = await understand(raw);
+  }
+  if (!p && needsTr(S.ui)) {                               // understand other languages by translating to English first
     $('#reply').textContent = '…';
     const r = await translate(raw, S.ui, 'en');
     if (r.src !== 'live') { lastAudioPromise = null; return say(L().noTrIn, { lang: 'en', noTr: true }); }
     text = r.text; srcLang = 'en'; $('#heard').textContent = '“' + raw + '” → “' + text + '”';
   }
-  const p = parse(text);
+  if (!p) p = parse(text);
   const l = L();
   switch (p.type) {
     case 'confirmYes': return doConfirm();
@@ -568,11 +575,15 @@ async function handle(raw) {
     }
     case 'batch': {
       S.replyTarget = null;
-      const lines = p.items.map(i => i.type === 'send' ? l.bTell(i.to === 'all' ? (S.ui === 'hi' ? 'सबको' : 'everyone') : uname(i.to), i.body) : i.type === 'remind' ? l.bRemind(i.body) : i.type === 'task' ? l.bTask(i.body) : l.bRem2(i.body));
-      S.pending = { kind: 'send', lang: srcLang, orig: raw !== text ? raw : null, items: p.items.map(i => i.type === 'send' ? { type: 'send', to: i.to === 'all' ? 'all' : i.to.id, body: i.body } : i) }; save();
+      const lines = p.items.map(i => batchLine(i, l));
+      S.pending = { kind: 'send', lang: srcLang, orig: raw !== text ? raw : null, items: p.items.map(i => i.type === 'send' ? { type: 'send', to: i.to === 'all' ? 'all' : i.to.id, body: i.body } : i.type === 'event' ? Object.assign({}, i, { to: i.to === 'all' ? 'all' : (i.to || []).map(u => u.id || u) }) : i.type === 'commit' ? Object.assign({}, i, { who: i.who.id || i.who }) : i) }; save();
       pendingAudio = null; lastAudioPromise = null;
       return askConfirm(l.batchAsk(p.items.length, lines.join('; ')));
     }
+    case 'direct': {                                   // purely personal actions need no confirmation
+      S.pending = { kind: 'send', lang: srcLang, items: p.items }; save(); return doSend();
+    }
+    case 'unclear': return say(l.noUnderstand);
     case 'replyCheck': return replyCheck(p);
     case 'readMsgs': return readMsgs();
     case 'digest': {
@@ -641,6 +652,59 @@ async function doConfirm() {
   if (ps.kind === 'delete') { S.memories = S.memories.filter(x => x.id !== ps.id); S.pending = null; save(); render(); return say(L().delDone); }
   return doSend();
 }
+const pad2 = n => String(n).padStart(2, '0');
+const fmtWhen = ms => new Date(ms).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const nextAt = hhmm => { const [h, m] = hhmm.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); if (d.getTime() <= nowTs()) d.setDate(d.getDate() + 1); return d.getTime(); };
+const medTimes = it => (it.times && it.times.length ? it.times : ['09:00']);
+function gcalUrl(ev) {                                // opens Google Calendar with the event filled in (no key or login needed here)
+  const f = ms => { const d = new Date(ms); return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + pad2(d.getMinutes()) + '00'; };
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.title) + '&dates=' + f(ev.start) + '/' + f(ev.end) + '&details=' + encodeURIComponent('APNO KI AAWAAZ') + (tz ? '&ctz=' + encodeURIComponent(tz) : '');
+}
+const calBtn = ev => `<div class="row"><a class="btn" target="_blank" rel="noopener" href="${esc(gcalUrl(ev))}">📅 ${esc(L().calBtn)}</a></div>`;
+function batchLine(i, l) {
+  const who = u => u === 'all' ? (S.ui === 'hi' ? 'सबको' : 'everyone') : uname(u);
+  if (i.type === 'send') return l.bTell(who(i.to), i.body);
+  if (i.type === 'remind') return l.bRemind(i.body);
+  if (i.type === 'task') return l.bTask(i.body);
+  if (i.type === 'event') return l.bEvent(i.title, fmtWhen(i.start), i.to === 'all' ? who('all') : (i.to || []).map(u => uname(u.id ? u : user(u))).join(', '));
+  if (i.type === 'medicine') return l.bMed(i.body, (i.times || []).join(', '));
+  if (i.type === 'commit') return l.bComm(uname(i.who.id ? i.who : user(i.who)), i.body);
+  return l.bRem2(i.body);
+}
+const whenOf = due => due ? { label: fmtWhen(new Date(due).getTime()), dueAt: new Date(due).getTime() } : { label: '', dueAt: null };
+async function understand(raw) {
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+    const names = u => [...new Set([...Object.values(u.name || {}), ...(u.names || []), ...Object.values(u.rel || {})])].filter(Boolean);
+    const r = await fetch('/api/v1?op=understand', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: S.auth.token, text: raw, lang: lang(S.ui).n, now: new Date().toLocaleString('en-CA', { hour12: false, weekday: 'long', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }), users: S.users.map(u => ({ id: u.id, me: u.id === S.me, names: names(u) })) }) });
+    clearTimeout(t); if (!r.ok) return null;
+    const a = (await r.json()).actions || []; if (!a.length) return null;
+    return fromActions(a);
+  } catch (e) { return null; }
+}
+function fromActions(a) {
+  const U = id => id === 'all' ? 'all' : user(id) || null, single = a.length === 1 ? a[0] : null;
+  if (single && ['listRem', 'listPend', 'digest', 'listMem', 'readMsgs', 'sos'].includes(single.type)) return { type: single.type };
+  if (single && single.type === 'replyCheck') return { type: 'replyCheck', who: user(single.who), statusOnly: single.statusOnly };
+  if (single && single.type === 'forget') return { type: 'forget', q: single.q };
+  if (single && single.type === 'ask') return { type: 'ask', q: single.q };
+  const items = [];
+  for (const x of a) {
+    if (x.type === 'send') { const to = U(x.to); if (to && x.body) items.push({ type: 'send', to, body: x.body }); }
+    else if (x.type === 'remind') items.push({ type: 'remind', body: x.body, when: whenOf(x.due) });
+    else if (x.type === 'task') items.push({ type: 'task', body: x.body });
+    else if (x.type === 'remember') items.push({ type: 'remember', body: x.body, shared: x.shared });
+    else if (x.type === 'medicine' && x.body) items.push({ type: 'medicine', body: x.body, times: x.times, repeat: x.repeat });
+    else if (x.type === 'commit' && user(x.who)) items.push({ type: 'commit', who: user(x.who), body: x.body, when: whenOf(x.due) });
+    else if (x.type === 'event') { const to = x.to === 'all' ? 'all' : (x.to || []).map(user).filter(Boolean); items.push({ type: 'event', title: x.title || x.body, start: new Date(x.start).getTime(), durationMin: x.durationMin, to, body: x.body }); }
+  }
+  if (!items.length) return a.some(x => x.type === 'send') ? { type: 'send', to: null, body: '' } : { type: 'unclear' };
+  const outward = items.some(i => i.type === 'send' || (i.type === 'event' && i.to && i.to.length));
+  if (!outward) return { type: 'direct', items: items.map(i => i.type === 'commit' ? Object.assign({}, i, { who: i.who.id }) : i) };
+  if (items.length === 1 && items[0].type === 'send') return { type: 'send', to: items[0].to, body: items[0].body };
+  return { type: 'batch', items };
+}
 async function doSend() {
   const ps = S.pending; if (!ps || ps.kind !== 'send') return;
   S.pending = null; save();
@@ -655,11 +719,24 @@ async function doSend() {
   }
   const items = ps.items || [{ type: 'send', to: ps.to, body: ps.body }];
   const audio = items.length === 1 && pendingAudio ? await pendingAudio : null; pendingAudio = null;
-  const names = [];
+  const names = [], done = []; let lastEv = null;
   for (const it of items) {
-    if (it.type === 'remind') { S.reminders.push({ id: rid(), owner: S.me, kind: 'reminder', text: it.body, when: it.when.label, dueAt: it.when.dueAt, done: false, fired: false, t: nowTs() }); continue; }
-    if (it.type === 'task') { S.reminders.push({ id: rid(), owner: S.me, kind: 'task', text: it.body, done: false, t: nowTs() }); continue; }
-    if (it.type === 'remember') { S.memories.push({ id: rid(), owner: S.me, text: it.body, lang: ps.lang, shared: false, t: nowTs() }); continue; }
+    if (it.type === 'medicine') { medTimes(it).forEach(t => S.reminders.push({ id: rid(), owner: S.me, kind: 'reminder', med: true, text: it.body, when: '', dueAt: nextAt(t), repeat: it.repeat || 'daily', done: false, fired: false, log: [], t: nowTs() })); done.push(L().medSaved(it.body, (it.times || []).join(', '))); continue; }
+    if (it.type === 'commit') { const w = it.when || { label: '', dueAt: null }; S.reminders.push({ id: rid(), owner: S.me, kind: 'commitment', who: it.who, text: it.body, when: w.label, dueAt: w.dueAt, done: false, fired: false, t: nowTs() }); done.push(L().commSaved(uname(user(it.who)), it.body)); continue; }
+    if (it.type === 'event') {
+      const ev = { title: it.title, start: it.start, end: it.start + (it.durationMin || 60) * 60000 }, wl = fmtWhen(it.start);
+      S.reminders.push({ id: rid(), owner: S.me, kind: 'reminder', text: it.title, when: wl, dueAt: Math.max(nowTs() + 5000, it.start - 15 * 60000), ev, done: false, fired: false, t: nowTs() });
+      const inv = [];
+      for (const to of (it.to === 'all' ? S.users.filter(u => u.id !== from.id) : (it.to || []).map(user)).filter(u => u && u.id !== from.id)) {
+        const txt = it.body || it.title, tr = await translate(txt, ps.lang, to.lang), id = rid();
+        S.messages.push({ id, from: from.id, to: to.id, lang: ps.lang, text: txt + ' 📅 ' + wl, orig: null, tr: tr.text + ' 📅 ' + wl, trSrc: tr.src, hasAudio: false, urgent: false, ev, t: nowTs(), delivered: DL(), heard: null, ack: null });
+        inv.push(uname(to)); names.push(uname(to));
+      }
+      lastEv = ev; done.push(L().evSaved(it.title, wl, inv.join(', '))); continue;
+    }
+    if (it.type === 'remind') { S.reminders.push({ id: rid(), owner: S.me, kind: 'reminder', text: it.body, when: it.when.label, dueAt: it.when.dueAt, done: false, fired: false, t: nowTs() }); done.push(L().remSaved(it.body, it.when.label)); continue; }
+    if (it.type === 'task') { S.reminders.push({ id: rid(), owner: S.me, kind: 'task', text: it.body, done: false, t: nowTs() }); done.push(L().taskSaved(it.body)); continue; }
+    if (it.type === 'remember') { S.memories.push({ id: rid(), owner: S.me, text: it.body, lang: ps.lang, shared: !!it.shared, t: nowTs() }); done.push(L().memSaved); continue; }
     const targets = it.to === 'all' ? S.users.filter(u => u.id !== from.id) : [user(it.to)];
     for (const to of targets) {
       const tr = await translate(it.body, ps.lang, to.lang), id = rid();
@@ -672,7 +749,11 @@ async function doSend() {
   }
   save(); render();
   toast(sentToast(names.join(', ') || '✓'));
-  if (ps.items) return say(L().batchDone(items.length));
+  const sentN = items.filter(i => i.type === 'send').length;
+  if (ps.items) {
+    const msg = items.length === 1 && done.length ? done[0] : items.length === done.length + sentN && done.length ? L().batchDone(items.length) + ' ' + done.join(' ') : L().batchDone(items.length);
+    await say(msg); if (lastEv) $('#reply').insertAdjacentHTML('beforeend', calBtn(lastEv)); return;
+  }
   say(ps.to === 'all' ? L().sentAll : L().sent(names[0]));
 }
 const sentToast = who => S.auth ? '📲 ' + (S.ui === 'hi' ? 'परिवार को भेज दिया' : 'Sent to') + ' → ' + who : '📲 ' + (S.ui === 'hi' ? 'SMS/WhatsApp सूचना भेजी (नमूना)' : 'SMS/WhatsApp alert sent (simulated)') + ' → ' + who;
@@ -813,6 +894,7 @@ function msgCard(m, incoming) {
     <div class="meta">${m.urgent ? '🆘 ' + l.urgent + ' · ' : ''}${incoming ? l.from : l.to} <b>${esc(uname(other))}</b> · ${ago(m.t)}</div>
     <div>${esc(incoming ? m.tr : (m.orig || m.text))}</div>
     ${incoming && translated ? `<div class="orig">${l.original}: ${esc(m.orig || m.text)} <span class="badge ${m.trSrc === 'live' || m.trSrc === 'builtin' ? 'real' : 'sim'}">${trLabel}</span>${m.trSrc === 'sim-miss' ? `<button class="btn alt tog" data-act="retr" data-id="${m.id}">${l.retry}</button>` : ''}</div>` : ''}
+    ${m.ev ? calBtn(m.ev) + (incoming ? `<div class="row"><button class="btn alt" data-act="evadd" data-id="${m.id}">⏰ ${esc(l.evAdded.split('.')[0])}</button></div>` : '') : ''}
     ${incoming ? `<div class="row">
       <button class="btn alt" data-act="orig" data-id="${m.id}">▶ ${l.playOrig}${m.hasAudio ? '' : ' (TTS)'}</button>
       <button class="btn alt" data-act="tr" data-id="${m.id}">🔊 ${l.playTr}</button>
@@ -847,6 +929,7 @@ function remCard(r) {
   const rp = r.repeat === 'daily' ? ' · 🔁 ' + l.rDaily : r.repeat === 'weekly' ? ' · 🔁 ' + l.rWeekly : '';
   return `<div class="card"><div style="${r.done ? 'text-decoration:line-through;opacity:.6' : ''}">${r.med ? '💊 ' : ''}${who ? '<b>' + esc(uname(who)) + '</b>: ' : ''}${esc(r.text)}</div>
     <div class="meta">${esc(r.when || '')}${r.dueAt ? ' · ' + new Date(r.dueAt).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : ''}${rp}${tk ? ' · ' + l.takenCount(tk) : ''}</div>
+    ${r.ev ? calBtn(r.ev) : ''}
     <div class="row"><button class="btn ${r.done ? 'alt' : 'green'} tog" data-act="remdone" data-id="${r.id}">${r.done ? l.undo : l.done}</button>
     ${r.dueAt && !r.done ? `<button class="btn alt tog" data-act="remsnooze" data-id="${r.id}">⏰ ${l.snooze}</button>` : ''}
     <button class="btn red tog" data-act="remdel" data-id="${r.id}">${l.del}</button></div></div>`;
@@ -1016,6 +1099,7 @@ document.addEventListener('click', e => {
   if (act === 'rmmember') { const u = user(id); if (u && u.id !== S.me) { S.users = S.users.filter(y => y.id !== id); S.messages = S.messages.filter(y => y.from !== id && y.to !== id); save(); render(); } }
   if (act === 'imok') imOk();
   if (act === 'medtaken' || act === 'medsnooze') { medAnswer(id, act === 'medtaken'); }
+  if (act === 'evadd') { const mm = S.messages.find(y => y.id === id); if (mm && mm.ev && !S.reminders.some(r => r.ev && r.ev.start === mm.ev.start && r.text === mm.ev.title && r.owner === S.me)) { S.reminders.push({ id: rid(), owner: S.me, kind: 'reminder', text: mm.ev.title, when: fmtWhen(mm.ev.start), dueAt: Math.max(nowTs() + 5000, mm.ev.start - 15 * 60000), ev: mm.ev, done: false, fired: false, t: nowTs() }); save(); } toast(L().evAdded); return; }
   if (act === 'remdone') { const x = S.reminders.find(y => y.id === id); x.done = !x.done; save(); renderRems(); }
   if (act === 'remdel') { S.reminders = S.reminders.filter(y => y.id !== id); save(); renderRems(); }
   if (act === 'scale') { S.set.scale = +t.dataset.v; save(); render(); }
@@ -1158,7 +1242,7 @@ async function enter(res) {
   S.guest = false; S.me = res.me; S.group = res.family;
   S.auth = { token: res.token, me: res.me, as: res.me, demo: !!res.demo };
   S.users = [{ id: res.me, name: { en: res.me }, rel: { en: 'Family' }, lang: S.ui, names: [res.me] }]; S.messages = []; S.reminders = []; S.memories = [];
-  S.sync = { snap: { ['users:' + res.me]: fp(S.users[0]) }, since: 0 }; firstPull = true;   // the placeholder must never overwrite the real record announced = new Set(); S.pending = null; S.replyTarget = null;
+  S.sync = { snap: { ['users:' + res.me]: fp(S.users[0]) }, since: 0 }; firstPull = true; announced = new Set(); S.pending = null; S.replyTarget = null;   // the placeholder must never overwrite the real record
   await syncNow();
   const m = me(); if (m && m.lang) S.ui = m.lang;
   persist(); $('#auth').hidden = true; $('#reply').textContent = ''; render(); loadOverlay(S.ui);
