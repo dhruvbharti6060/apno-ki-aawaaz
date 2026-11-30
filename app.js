@@ -557,6 +557,7 @@ async function handle(raw) {
   if (S.auth && !S.pending && !S.replyTarget && parse(raw, true).type !== 'sos') {   // an LLM understands the sentence; the phrase rules below are the offline fallback
     $('#reply').textContent = '…'; p = await understand(raw);
   }
+  if (!p && S.pending && ynQuick(raw)) p = { type: ynQuick(raw) === 'y' ? 'confirmYes' : 'confirmNo' };   // answers to a question are understood in every language without translating
   if (!p && needsTr(S.ui)) {                               // understand other languages by translating to English first
     $('#reply').textContent = '…';
     const r = await translate(raw, S.ui, 'en');
@@ -636,6 +637,9 @@ async function handle(raw) {
     default: return answer(p.q, text);
   }
 }
+const YES_RE = /^\s*(yes|yeah|yep|yup|ok|okay|sure|confirm|go ahead|do it|send( it)?|haan\w*|han\b|hanji|ji\b|jee|bilkul|theek|thik|ha\b|haa|हाँ|हां|हा\b|जी|बिल्कुल|ठीक|भेज|कर दो|कर दीजिए|करो|चलो|ஆம்|சரி|అవును|సరే|হ্যাঁ|ঠিক|হ্যা|हो\b|होय|ठीक आहे|હા\b|હા|ಹೌದು|ಸರಿ|അതെ|ശരി|ਹਾਂ|ਠੀਕ|ہاں|جی|ٹھیک)/i;
+const NO_RE = /^\s*(no\b|nope|nah|cancel|stop|don'?t|nahi\w*|nahin|nhi|nai\b|na\b|naa\b|नहीं|नही|नहि|ना\b|रुको|मत|रद्द|रहने दो|छोड़|कैंसल|बंद|இல்லை|வேண்டாம்|కాదు|వద్దు|లేదు|না\b|নাহ|না|नाही|नको|ના\b|ના|ಇಲ್ಲ|ಬೇಡ|ഇല്ല|വേണ്ട|ਨਹੀਂ|ਨਾ\b|نہیں|نہ\b|نا\b)/i;
+const ynQuick = t => YES_RE.test(t) ? 'y' : NO_RE.test(t) ? 'n' : '';
 function stopAnswer() { if (answerRec) { const r = answerRec; answerRec = null; r.onend = r.onresult = null; try { r.abort(); } catch (e) {} } }
 function askConfirm(msg) {
   stopAnswer(); const l = L();
@@ -650,10 +654,11 @@ function listenAnswer() {                           // after a question the phon
   Promise.race([Promise.resolve(speaking).catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => {
     if (listening || answerRec || (S.pending ? 'p' : S.replyTarget || '') !== mark || !mark) return;
     try {
-      const r = answerRec = new SR(); r.lang = lang(S.ui).sr; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1;
-      let got = '';
-      r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join(' ').trim(); };
-      r.onend = () => { answerRec = null; $('#mic-label').textContent = L().speak; if (got) { $('#heard').textContent = '“' + got + '”'; handle(got); } };
+      const r = answerRec = new SR(); r.lang = lang(S.ui).sr; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+      let got = '', done = false;
+      const fin = () => { if (done) return; done = true; r.onend = r.onresult = null; try { r.abort(); } catch (e) {} if (answerRec === r) answerRec = null; $('#mic-label').textContent = L().speak; if (got) { $('#heard').textContent = '“' + got + '”'; handle(got); } };
+      r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join(' ').trim(); if (S.pending && ynQuick(got)) fin(); };   // yes / no: act the moment it is heard
+      r.onend = fin;
       r.onerror = () => { answerRec = null; $('#mic-label').textContent = L().speak; };
       r.start(); $('#mic-label').textContent = '🎤 …'; setTimeout(() => { try { r.stop(); } catch (e) {} }, 9000);
     } catch (e) { answerRec = null; }
