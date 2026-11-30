@@ -84,8 +84,23 @@ async function lingva2(text, from, to) {
   }
   throw last || new Error('lingva2');
 }
+
+// Groq (LLM translation, fast). Key comes only from the GROQ_API_KEY environment variable; it is never in the code.
+const NAMES = { en: 'English', hi: 'Hindi', bn: 'Bengali', ta: 'Tamil', te: 'Telugu', mr: 'Marathi', gu: 'Gujarati', kn: 'Kannada', ml: 'Malayalam', pa: 'Punjabi (Gurmukhi script)', ur: 'Urdu' };
+async function groq(text, from, to) {
+  const k = process.env.GROQ_API_KEY; if (!k) throw new Error('no key');
+  const r = await T(12000, fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST', headers: { authorization: 'Bearer ' + k, 'content-type': 'application/json' },
+    body: JSON.stringify({ model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile', temperature: 0, max_tokens: 1500, messages: [
+      { role: 'system', content: 'You are a translation engine for family messages. Translate the user text from ' + NAMES[from] + ' to ' + NAMES[to] + ' in natural, polite, spoken style. Keep names, numbers and times unchanged. Keep the same number of lines. Output ONLY the translation, with no quotes, notes or explanations.' },
+      { role: 'user', content: text }] })
+  }));
+  if (!r.ok) throw new Error('groq ' + r.status);
+  const j = await r.json(), o = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+  if (!o) throw new Error('empty'); return o.trim().replace(/^["“]|["”]$/g, '');
+}
 // Verified on the live deployment: clients5 and mymemory work for all 11 languages; google/gmobile answer 429; edge auth, lingva mirrors are dead.
-const PROVIDERS = [['gcloud', gcloud], ['clients5', gclients5], ['mymemory', mymemory], ['google', gweb], ['gmobile', gmobile], ['lingva', lingva]];
+const PROVIDERS = [['groq', groq], ['gcloud', gcloud], ['clients5', gclients5], ['mymemory', mymemory], ['google', gweb], ['gmobile', gmobile], ['lingva', lingva]];
 const downUntil = {};                              // Google's web endpoint answers 429 when it rate-limits us: skip it for a while
 async function run(text, from, to) {
   const errs = [];
@@ -109,7 +124,7 @@ module.exports = async (req, res) => {
       out[l] = per;
     }));
     const okAll = Object.values(out).every(p => Object.values(p).some(v => !String(v).startsWith('FAIL')));
-    return res.status(200).json({ ok: okAll, hasCloudKey: !!process.env.GOOGLE_TRANSLATE_API_KEY, results: out });
+    return res.status(200).json({ ok: okAll, hasCloudKey: !!process.env.GOOGLE_TRANSLATE_API_KEY, hasGroqKey: !!process.env.GROQ_API_KEY, results: out });
   }
   const { from, to } = q, text = String(q.text || '');
   if (!LANGS.includes(from) || !LANGS.includes(to) || !text || text.length > 6000) return res.status(400).json({ error: 'bad request' });
