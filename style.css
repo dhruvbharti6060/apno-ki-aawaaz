@@ -130,3 +130,4 @@ nav button.on i{transform:translateY(-1px)}
 .mini{background:none;border:0;font-size:1rem;cursor:pointer;padding:0 2px}.fchip a{text-decoration:none}
 html[data-simple="1"] nav [data-tab="mems"],html[data-simple="1"] nav [data-tab="about"],html[data-simple="1"] #examples,html[data-simple="1"] .typebox{display:none}
 html[data-simple="1"] .mic{transform:scale(1.15)}html[data-simple="1"] .sos{font-size:1.25rem;padding:20px}
+[hidden]{display:none!important}

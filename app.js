@@ -1051,7 +1051,7 @@ function render() {
   $('#themebtn').textContent = S.set.theme === 'light' ? '🌙' : '☀️'; $('#themebtn').title = l.themeSw;
   $('#langname').textContent = lang(S.ui).n;
   $('#who').hidden = !!S.auth;                 // a logged-in phone is one person; switching profile = log out and in
-  $('#who').innerHTML = S.users.map(u => `<button data-who="${u.id}" class="${u.id === S.me ? 'on' : ''}">${esc(uname(u))}<small>${esc(urel(u))}</small></button>`).join('');
+  $('#who').innerHTML = S.auth ? '' : S.users.map(u => `<button data-who="${u.id}" class="${u.id === S.me ? 'on' : ''}">${esc(uname(u))}<small>${esc(urel(u))}</small></button>`).join('');
   const icons = { home: '🎤', msgs: '✉️', mems: '🧠', rems: '✅', fam: '👪', about: 'ℹ️' };
   const unread = S.messages.filter(m => m.to === S.me && !m.heard).length;
   document.querySelectorAll('#nav button').forEach(b => {
