@@ -166,7 +166,7 @@ async function run(text, from, to) {
     try { const out = (await fn(text, from, to)).trim();
       if (text.includes('\n') && out.split('\n').length !== text.split('\n').length) throw new Error('line count changed');
       if (out) return { text: out, provider: name }; }
-    catch (e) { if (/ 429| 403|refused/.test(e.message)) downUntil[name] = Date.now() + 300000; if (e.message !== 'no key') errs.push(name + ': ' + e.message); }
+    catch (e) { if (/ 429| 403| 402| 401|refused|no account/.test(e.message)) downUntil[name] = Date.now() + 300000; if (e.message !== 'no key') errs.push(name + ': ' + e.message); }
   }
   const e = new Error('all providers failed: ' + errs.join(' | ')); e.errs = errs; throw e;
 }
@@ -185,6 +185,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({ ok: okAll, hasCloudKey: !!process.env.GOOGLE_TRANSLATE_API_KEY, keys: { groq: !!process.env.GROQ_API_KEY, mistral: !!process.env.MISTRAL_API_KEY, llm7: !!process.env.LLM7_API_KEY, cloudflare: !!process.env.CLOUDFLARE_API_TOKEN }, results: out });
   }
   const { from, to } = q, text = String(q.text || '');
+  if (q.via) { const f = (PROVIDERS.find(([n]) => n === q.via) || [])[1]; if (!f || !LANGS.includes(from) || !LANGS.includes(to)) return res.status(400).json({ error: 'bad request' }); try { return res.status(200).json({ text: await f(text.slice(0, 300), from, to), provider: q.via }); } catch (e) { return res.status(200).json({ error: e.message }); } }
   if (!LANGS.includes(from) || !LANGS.includes(to) || !text || text.length > 6000) return res.status(400).json({ error: 'bad request' });
   if (from === to) return res.status(200).json({ text, provider: 'same' });
   try { const o = await run(text, from, to); res.setHeader('cache-control', 'public, s-maxage=86400, max-age=3600'); return res.status(200).json(o); }
