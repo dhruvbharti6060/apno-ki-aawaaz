@@ -419,13 +419,22 @@ function parseWhen(t) {
 }
 const STOP = new Set(['what', 'when', 'where', 'who', 'is', 'the', 'my', 'a', 'an', 'of', 'to', 'and', 'did', 'do', 'does', 'tell', 'me', 'about', 'on', 'in', 'क्या', 'कब', 'कहाँ', 'कौन', 'है', 'का', 'की', 'के', 'में', 'को', 'मुझे', 'बताओ', 'था', 'थी', 'से', 'पर']);
 
+const HV = '(?:कह दो|कह दे|कह दें|कह देना|कहिए|कहो|कहना|बोल दो|बोल दे|बोल दें|बोल देना|बोलिए|बोलो|बोलना|बता दो|बता दे|बता दें|बता दीजिए|बता देना|बताइए|बताओ|बताना)';
 const VALID_BATCH = p => (p.type === 'send' && p.to && p.body) || p.type === 'remind' || p.type === 'task' || p.type === 'remember';
 function splitBatch(text) {
-  const parts = text.split(/\s*[;]\s*|\s*,?\s+(?:and then|and also|and|then|also|plus)\s+|\s+(?:और फिर|और|फिर|तथा|साथ ही)\s+/i).map(x => x.trim()).filter(Boolean);
-  if (parts.length < 2) return null;
-  const items = [];
-  for (const part of parts) { const p = parse(part, true); if (!VALID_BATCH(p)) return null; items.push(p); }
-  return { type: 'batch', items };
+  // Split at sentence ends and at "and / then / और / फिर". A piece that is not a command of its own (e.g. "eggs" in
+  // "bring milk and eggs") is glued back onto the previous command, so conjunctions inside a message are kept.
+  const segs = text.split(/(\s*[;.।]\s+|\s*,?\s+(?:and then|and also|and|then|also|plus)\s+|\s+(?:और फिर|और|फिर|तथा|साथ ही)\s+)/i);
+  const raws = [];
+  for (let i = 0; i < segs.length; i += 2) {
+    const piece = (segs[i] || '').trim(), sep = i ? segs[i - 1] : '';
+    if (!piece) continue;
+    if (!raws.length || VALID_BATCH(parse(piece, true))) raws.push(piece);
+    else raws[raws.length - 1] += sep + piece;
+  }
+  if (raws.length < 2) return null;
+  const items = raws.map(r => parse(r, true));
+  return items.every(VALID_BATCH) ? { type: 'batch', items } : null;
 }
 function parse(raw, noSplit) {
   const text = raw.trim().replace(/[?!।.]+$/g, '').trim();
@@ -452,15 +461,18 @@ function parse(raw, noSplit) {
   if (u && /(\bhear\b|\bheard\b|listen|सुना|सुन\b)/i.test(lo)) return { type: 'replyCheck', who: u, statusOnly: true };
 
   m = text.match(/^(?:please\s+)?(?:tell|message|inform|text)\s+(?:everyone|everybody|all|the family|my family|all of them)\s*(?:that|to)?\s*(.*)$/i)
-    || text.match(/^(?:सबको|सभी को|सब को|परिवार को)\s*(?:कहो|बोलो|बताओ|कह दो|बोल दो)\s*(?:कि|की)?\s*(.*)$/);
+    || text.match(new RegExp('^(?:सबको|सभी को|सब को|सबसे|सभी से|परिवार को|परिवार से)\\s*' + HV + '\\s*(?:कि|की)?\\s*(.*)$'))
+    || text.match(/^(?:please\s+)?let\s+(?:everyone|everybody|all|the family)\s+know\s*(?:that)?\s*(.*)$/i);
   if (m) return m[1] ? { type: 'send', to: 'all', body: m[1] } : { type: 'send', to: 'all', body: '' };
 
   m = text.match(/^(?:please\s+)?(?:tell|message|inform|ask|say to|text)\s+(?:my\s+)?(.+?)\s+(?:that|to)\s+(.+)$/i);
   if (m) return { type: 'send', to: findUser(m[1]), body: m[2] };
   m = text.match(/^(?:please\s+)?(?:tell|message|inform|text)\s+(?:my\s+)?(.+)$/i);
   if (m && findUser(m[1])) return { type: 'send', to: findUser(m[1]), body: '' };
-  m = text.match(/^(.+?)\s*(?:से|को)\s*(?:कहो|बोलो|बताओ|कह दो|बोल दो|कहना)\s*(?:कि|की)?\s*(.*)$/);
+  m = text.match(new RegExp('^(.+?)\\s*(?:से|को)\\s*' + HV + '\\s*(?:कि|की)?\\s*(.*)$'));
   if (m) return { type: 'send', to: findUser(m[1]), body: m[2] };
+  m = text.match(/^(?:please\s+)?let\s+(?:my\s+)?(.+?)\s+know\s*(?:that)?\s+(.+)$/i);
+  if (m && findUser(m[1])) return { type: 'send', to: findUser(m[1]), body: m[2] };
 
   if (/remind me|याद दिला|रिमाइंडर/i.test(lo)) {
     const body = text.replace(/^(please\s+)?remind me\s*(to|about|that)?\s*/i, '').replace(/(मुझे|याद दिलाना|याद दिला देना|याद दिलाओ|याद दिला दो|रिमाइंडर लगाओ|रिमाइंडर)/g, ' ').replace(/\s+/g, ' ').trim();
