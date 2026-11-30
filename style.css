@@ -107,3 +107,6 @@ nav button.on i{transform:translateY(-1px)}
   html{font-size:17px}
   .langgrid{grid-template-columns:repeat(4,1fr)}
 }
+
+.pausebtn{display:block;margin:6px auto 0;min-height:36px;font-size:.85rem;border-radius:999px;padding:0 16px}
+.pausebtn[hidden]{display:none}

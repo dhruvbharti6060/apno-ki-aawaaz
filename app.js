@@ -23,7 +23,7 @@ const T = {
     ex: ['Tell my son that I need him to call me this Sunday', 'Remember that Dadaji\'s birthday is on 14 March', 'When is Dadaji\'s birthday?', 'Remind me to take my medicine in 1 minute', 'Rohan promised to call me on Sunday', 'Did my son reply?', 'What did I miss?', 'Read my messages'],
     noSpeech: 'Voice input is not supported on this browser. Please use Chrome, or type below.',
     micDenied: 'Microphone is blocked. Allow the microphone, or type below.',
-    didntGet: 'I did not catch that. Please try again.', noHear: 'I could not hear anything. Tap the mic, wait a moment, then speak clearly.', micNet: 'Voice input needs an internet connection. Check your network, or type below.', themeSw: 'Switch theme',
+    didntGet: 'I did not catch that. Please try again.', noHear: 'I could not hear anything. Tap the mic, wait a moment, then speak clearly.', micNet: 'Voice input needs an internet connection. Check your network, or type below.', themeSw: 'Switch theme', pauseBtn: 'Pause', resumeBtn: 'Resume', paused: 'Paused. Tap Resume or tap here to send', listenStop: 'Listening… tap to finish',
     noTrIn: 'I could not understand that language right now. Check your internet, or try English or Hindi.',
     unknown: 'I can send messages, save memories, set reminders, track promises, and answer questions. Try: "Tell my son that I need him to call me".',
     whatSay: n => `What should I tell ${n}?`,
@@ -79,7 +79,7 @@ const T = {
     ex: ['बेटे को बोलो कि इस रविवार मुझे फ़ोन करे', 'याद रखो कि दादाजी का जन्मदिन 14 मार्च को है', 'दादाजी का जन्मदिन कब है?', 'मुझे 1 मिनट में दवाई लेने की याद दिलाओ', 'रोहन ने वादा किया है कि रविवार को फ़ोन करेगा', 'क्या बेटे ने जवाब दिया?', 'क्या नया है?', 'मेरे संदेश सुनाओ'],
     noSpeech: 'इस ब्राउज़र में बोलकर काम नहीं होता। Chrome इस्तेमाल करें, या नीचे लिखें।',
     micDenied: 'माइक्रोफ़ोन बंद है। माइक की अनुमति दें, या नीचे लिखें।',
-    didntGet: 'मैं समझ नहीं पाया। कृपया फिर से बोलिए।', noHear: 'कुछ सुनाई नहीं दिया। माइक दबाइए, एक पल रुकिए, फिर साफ़ बोलिए।', micNet: 'बोलकर काम करने के लिए इंटरनेट चाहिए। नेटवर्क जाँचिए, या नीचे लिखिए।', themeSw: 'थीम बदलें',
+    didntGet: 'मैं समझ नहीं पाया। कृपया फिर से बोलिए।', noHear: 'कुछ सुनाई नहीं दिया। माइक दबाइए, एक पल रुकिए, फिर साफ़ बोलिए।', micNet: 'बोलकर काम करने के लिए इंटरनेट चाहिए। नेटवर्क जाँचिए, या नीचे लिखिए।', themeSw: 'थीम बदलें', pauseBtn: 'रुकें', resumeBtn: 'फिर शुरू करें', paused: 'रुका हुआ है। आगे बोलना हो तो फिर शुरू करें', listenStop: 'सुन रहा हूँ… पूरा होने पर दबाइए',
     noTrIn: 'मैं अभी यह भाषा समझ नहीं पाया। इंटरनेट देखें, या हिन्दी या अंग्रेज़ी में बोलें।',
     unknown: 'मैं संदेश भेज सकता हूँ, यादें सहेज सकता हूँ, रिमाइंडर लगा सकता हूँ, वादे याद रख सकता हूँ और सवालों के जवाब दे सकता हूँ। बोलिए: "बेटे को बोलो कि मुझे फ़ोन करे"।',
     whatSay: n => `${n} को क्या कहना है?`,
@@ -681,35 +681,57 @@ function stopRecorder() {
     try { mr.stop(); } catch (e) { res(null); }
   });
 }
+let micPaused = false, userStop = false, committed = '', sessionFinal = '', sessionInterim = '', quickEnds = 0, sessStart = 0, micFatal = false;
 function setMic(on) {
-  listening = on; const b = $('#mic'); b.classList.toggle('rec', on);
-  $('#mic-label').textContent = on ? L().listening : L().speak;
+  listening = on; if (!on) micPaused = false;
+  const b = $('#mic'); b.classList.toggle('rec', on && !micPaused);
+  $('#mic-label').textContent = on ? (micPaused ? L().paused : L().listenStop) : L().speak;
   b.querySelector('.mic-ico').textContent = on ? '⏹' : '🎤';
+  const pb = $('#pausebtn'); pb.hidden = !on; pb.textContent = micPaused ? '▶ ' + L().resumeBtn : '⏸ ' + L().pauseBtn;
 }
-function toggleMic() {
-  if (listening) { try { rec && rec.stop(); } catch (e) {} return; }
-  if (!SR) { say(L().noSpeech); $('.typebox').open = true; return; }
-  stopSpeech();
-  rec = new SR(); rec.lang = lang(S.ui).sr; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-  finalText = ''; let errShown = false; $('#heard').textContent = '';
-  rec.onresult = e => { let t = ''; for (const r of e.results) t += r[0].transcript; finalText = t; $('#heard').textContent = '“' + t + '”'; };
+function showHeard() { const t = (committed + ' ' + sessionFinal + ' ' + sessionInterim).replace(/\s+/g, ' ').trim(); $('#heard').textContent = t ? '“' + t + '”' : ''; return t; }
+function startSession() {                           // one recognition session; it is restarted automatically until the user taps stop
+  rec = new SR(); rec.lang = lang(S.ui).sr; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+  sessionFinal = ''; sessionInterim = ''; sessStart = Date.now();
+  rec.onresult = e => {
+    let f = '', i = '';
+    for (let k = 0; k < e.results.length; k++) { const r = e.results[k]; if (r.isFinal) f += r[0].transcript + ' '; else i += r[0].transcript; }
+    sessionFinal = f.trim(); sessionInterim = i.trim(); quickEnds = 0; showHeard();
+  };
   rec.onerror = e => {
-    errShown = true;
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') say(L().micDenied);
-    else if (e.error === 'audio-capture') say(L().micDenied);
-    else if (e.error === 'network') say(L().micNet);
-    else if (e.error === 'no-speech') say(L().noHear);
-    else if (e.error !== 'aborted') say(L().didntGet);
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') { micFatal = true; userStop = true; say(L().micDenied); }
+    else if (e.error === 'network') { micFatal = true; userStop = true; say(L().micNet); }
+    /* no-speech / aborted: normal while someone is thinking; the session simply restarts */
   };
   rec.onend = () => {
-    setMic(false); clearTimeout(micTimer);
-    lastAudioPromise = S.set.keepVoice ? stopRecorder() : null;
-    const txt = finalText.trim();
-    if (txt) handle(txt); else if (!errShown) say(L().noHear);
+    committed = (committed + ' ' + sessionFinal + ' ' + sessionInterim).replace(/\s+/g, ' ').trim(); sessionFinal = sessionInterim = '';
+    if (Date.now() - sessStart < 1200) quickEnds++; else quickEnds = 0;
+    if (!userStop && !micPaused && quickEnds < 6) { setTimeout(() => { if (listening && !userStop && !micPaused) { try { startSession(); } catch (e) { finishMic(); } } }, 120); return; }
+    if (micPaused && !userStop) return;              // paused: stay open, nothing is sent yet
+    finishMic();
   };
-  rec.onstart = () => { setMic(true); if (S.set.keepVoice) startRecorder(); };
-  try { rec.start(); setMic(true); } catch (e) { setMic(false); say(L().didntGet); return; }
-  micTimer = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 20000);   // never stay stuck in "listening"
+  rec.start();
+}
+function finishMic() {
+  clearTimeout(micTimer); const wasFatal = micFatal; micFatal = false;
+  setMic(false);
+  lastAudioPromise = S.set.keepVoice ? stopRecorder() : null;
+  const txt = committed.trim(); committed = ''; userStop = false;
+  if (txt) handle(txt); else if (!wasFatal) say(L().noHear);
+}
+function toggleMic() {
+  if (listening) { if (micPaused) { userStop = true; micPaused = false; return finishMic(); } userStop = true; try { rec && rec.stop(); } catch (e) { finishMic(); } return; }
+  if (!SR) { say(L().noSpeech); $('.typebox').open = true; return; }
+  stopSpeech();
+  committed = ''; userStop = false; micPaused = false; micFatal = false; quickEnds = 0; $('#heard').textContent = '';
+  try { startSession(); } catch (e) { setMic(false); say(L().didntGet); return; }
+  setMic(true); if (S.set.keepVoice) startRecorder();
+  clearTimeout(micTimer); micTimer = setTimeout(() => { if (listening) { userStop = true; try { rec.stop(); } catch (e) { finishMic(); } } }, 600000);  // safety: 10 minutes
+}
+function togglePause() {
+  if (!listening) return;
+  if (!micPaused) { micPaused = true; setMic(true); try { rec.stop(); } catch (e) {} }
+  else { micPaused = false; setMic(true); try { startSession(); } catch (e) { finishMic(); } }
 }
 let micTimer = null;
 
@@ -838,7 +860,7 @@ function renderAbout() {
 function renderHome() {
   const l = L();
   if (!$('#reply').textContent) $('#reply').textContent = l.hello(uname(me()));
-  $('#mic-label').textContent = listening ? l.listening : l.speak;
+  $('#mic-label').textContent = listening ? (micPaused ? l.paused : l.listenStop) : l.speak;
   $('#t-type').textContent = l.type; $('#t-go').textContent = l.go; $('#sos').textContent = l.sosBtn; $('#imok').textContent = l.imOk;
   $('#examples').innerHTML = l.ex.map(e => `<button data-ex="${esc(e)}">“${esc(e)}”</button>`).join('');
 }
@@ -876,6 +898,7 @@ document.addEventListener('click', e => {
   if (t.id === 'langbtn') return openLang();
   if (t.id === 'langclose') return $('#langmodal').hidden = true;
   if (t.dataset.setlang) return setLang(t.dataset.setlang);
+  if (t.id === 'pausebtn') return togglePause();
   if (t.id === 'themebtn') { S.set.theme = S.set.theme === 'light' ? 'dark' : 'light'; save(); return render(); }
   if (t.id === 'sos') return askSOS();
   if (t.id === 'imok') return imOk();
