@@ -949,7 +949,7 @@ function render() {
   document.documentElement.dataset.theme = S.set.theme; const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = S.set.theme === 'light' ? '#f4f3ee' : '#0d0e11';
   $('#themebtn').textContent = S.set.theme === 'light' ? '🌙' : '☀️'; $('#themebtn').title = l.themeSw;
   $('#langname').textContent = lang(S.ui).n;
-  $('#who').hidden = !!(S.auth && !S.auth.demo);
+  $('#who').hidden = !!S.auth;                 // a logged-in phone is one person; switching profile = log out and in
   $('#who').innerHTML = S.users.map(u => `<button data-who="${u.id}" class="${u.id === S.me ? 'on' : ''}">${esc(uname(u))}<small>${esc(urel(u))}</small></button>`).join('');
   const icons = { home: '🎤', msgs: '✉️', mems: '🧠', rems: '✅', fam: '👪', about: 'ℹ️' };
   const unread = S.messages.filter(m => m.to === S.me && !m.heard).length;
@@ -1112,7 +1112,7 @@ async function api(op, body) {
   return j;
 }
 function schedSync() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 500); }
-function setDot() { const d = $('#syncdot'); if (!d) return; d.hidden = !S.auth; d.textContent = online ? '☁️' : '📴'; d.title = online ? L().au.cloud : L().au.offline; d.className = 'iconbtn syncdot' + (online ? '' : ' off'); }
+function setDot() { const sw = $('#switchbtn'); if (sw) sw.hidden = !S.auth; const d = $('#syncdot'); if (!d) return; d.hidden = !S.auth; d.textContent = online ? '☁️' : '📴'; d.title = online ? L().au.cloud : L().au.offline; d.className = 'iconbtn syncdot' + (online ? '' : ' off'); }
 async function syncNow() {
   if (!S.auth) return;
   if (syncing) { again = true; return; }
@@ -1193,6 +1193,7 @@ async function authAct(t) {
   const k = t.dataset.auth;
   if (k === 'switch') return authForm(t.dataset.v);
   if (k === 'lang') return openLang();
+  if (k === 'logout') { logout(); showAuth('login'); render(); return; }
   if (k === 'guest') { S.guest = true; persist(); $('#auth').hidden = true; return render(); }
   if (k === 'fam') { const j = t.dataset.v === 'join'; $('#a-fnew').classList.toggle('on', !j); $('#a-fjoin').classList.toggle('on', j); $('#a-fname').hidden = j; $('#a-code').hidden = !j; return; }
   const msg = x => { $('#authmsg').textContent = x; };
