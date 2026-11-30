@@ -1,4 +1,9 @@
+# docker compose up --build   ->   http://localhost:3000   (no keys needed)
 services:
   web:
     build: .
-    ports: ["3000:80"]
+    ports: ["3000:3000"]
+    volumes: ["apno-data:/app/data"]     # accounts, family messages and memories survive restarts
+    # env_file: .env                      # optional: copy .env.example to .env to add translation / voice keys
+volumes:
+  apno-data:

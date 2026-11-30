@@ -14,7 +14,7 @@
 <body>
 <header>
   <div class="brand">APNO KI <b>AAWAAZ</b></div>
-  <div class="hdr-r"><button id="themebtn" class="iconbtn" aria-label="Switch theme"></button><button id="langbtn" class="langbtn" aria-label="Choose language">🌐 <span id="langname"></span></button></div>
+  <div class="hdr-r"><button id="syncdot" class="iconbtn syncdot" hidden aria-label="Sync status"></button><button id="themebtn" class="iconbtn" aria-label="Switch theme"></button><button id="langbtn" class="langbtn" aria-label="Choose language">🌐 <span id="langname"></span></button></div>
 </header>
 
 <section id="who" class="who"></section>
@@ -25,6 +25,7 @@
     <button id="mic" class="mic" aria-label="Speak"><span class="mic-ico">🎤</span><span id="mic-label"></span></button>
     <button id="pausebtn" class="btn alt pausebtn" hidden></button>
     <div id="heard" class="heard"></div>
+    <div id="fstrip" class="fstrip"></div>
     <div class="sosrow"><button id="sos" class="btn red sos"></button><button id="imok" class="btn green sos"></button></div>
     <details class="typebox"><summary id="t-type"></summary>
       <form id="typeform"><input id="typeinput" autocomplete="off"><button id="t-go"></button></form>
@@ -56,6 +57,7 @@
   </div>
 </div>
 
+<div id="auth" class="authwrap" hidden></div>
 <div id="toast" class="toast" hidden></div>
 <script src="app.js"></script>
 </body>

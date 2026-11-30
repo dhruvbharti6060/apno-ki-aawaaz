@@ -1,5 +1,5 @@
 /* APNO KI AAWAAZ — voice-first family messages, memories, reminders and commitments.
-   No build step, no backend. See the About tab (and README) for what is real vs simulated. */
+   Static client + small Node server (lib/api.js). See the About tab (and README) for what is real vs simulated. */
 (function () {
 'use strict';
 
@@ -19,6 +19,7 @@ const T = {
   en: {
     speak: 'Tap and speak', listening: 'Listening… tap to stop', type: 'Or type instead', go: 'Go',
     tabs: { home: 'Talk', msgs: 'Messages', mems: 'Memories', rems: 'To-do', fam: 'Family', about: 'About' },
+    au: { title: 'Welcome', sub: 'Your family\'s voice, delivered to their phones.', user: 'Username', pass: 'Password', login: 'Log in', reg: 'Create account', demoH: 'Try the demo family (one tap)', demoN: 'Password for all demo users: demo123 · Family code DEMO-1234', guest: 'Use offline on this phone only', name: 'Your name', lang: 'Your language', rel: 'You are the family\'s…', famNew: 'Start a new family', famJoin: 'Join with a family code', famName: 'Family name', code: 'Family code', phone: 'Phone number (optional)', toReg: 'New here? Create an account', toLogin: 'Already have an account? Log in', wait: 'Please wait…', out: 'Log out', signed: 'Signed in as', cloud: 'Synced with your family', offline: 'Offline, will sync later', backup: 'Back up / save to Drive', restore: 'Restore backup', autoRead: 'Read new messages aloud automatically', inviteWa: 'Invite on WhatsApp', famToday: 'Family today', bkDone: 'Backup ready. Choose Google Drive in the share sheet.', bkRestored: 'Backup restored.', bad: 'That file is not an APNO backup.' },
     hello: n => `Hello ${n}. Tap the big button and speak.`,
     ex: ['Tell my son that I need him to call me this Sunday', 'Remember that Dadaji\'s birthday is on 14 March', 'When is Dadaji\'s birthday?', 'Remind me to take my medicine in 1 minute', 'Rohan promised to call me on Sunday', 'Did my son reply?', 'What did I miss?', 'Read my messages'],
     noSpeech: 'Voice input is not supported on this browser. Please use Chrome, or type below.',
@@ -75,6 +76,7 @@ const T = {
   hi: {
     speak: 'दबाएँ और बोलें', listening: 'सुन रहा हूँ… रोकने के लिए दबाएँ', type: 'या लिखकर बताएँ', go: 'भेजें',
     tabs: { home: 'बोलें', msgs: 'संदेश', mems: 'यादें', rems: 'काम', fam: 'परिवार', about: 'जानकारी' },
+    au: { title: 'स्वागत है', sub: 'आपके परिवार की आवाज़, उनके फ़ोन तक।', user: 'यूज़रनेम', pass: 'पासवर्ड', login: 'लॉग इन', reg: 'खाता बनाएँ', demoH: 'डेमो परिवार आज़माइए (एक टैप)', demoN: 'सभी डेमो खातों का पासवर्ड: demo123 · परिवार कोड DEMO-1234', guest: 'सिर्फ़ इसी फ़ोन पर बिना खाते के चलाएँ', name: 'आपका नाम', lang: 'आपकी भाषा', rel: 'आप परिवार के…', famNew: 'नया परिवार बनाएँ', famJoin: 'परिवार कोड से जुड़ें', famName: 'परिवार का नाम', code: 'परिवार कोड', phone: 'फ़ोन नंबर (वैकल्पिक)', toReg: 'नए हैं? खाता बनाइए', toLogin: 'खाता है? लॉग इन कीजिए', wait: 'ज़रा रुकिए…', out: 'लॉग आउट', signed: 'लॉग इन:', cloud: 'परिवार के साथ सिंक हो रहा है', offline: 'ऑफ़लाइन, बाद में सिंक होगा', backup: 'बैकअप / Drive में सेव करें', restore: 'बैकअप वापस लाएँ', autoRead: 'नए संदेश अपने आप सुनाएँ', inviteWa: 'WhatsApp पर बुलाएँ', famToday: 'आज परिवार', bkDone: 'बैकअप तैयार है। शेयर में Google Drive चुनिए।', bkRestored: 'बैकअप वापस आ गया।', bad: 'यह फ़ाइल APNO बैकअप नहीं है।' },
     hello: n => `नमस्ते ${n}। बड़ा बटन दबाइए और बोलिए।`,
     ex: ['बेटे को बोलो कि इस रविवार मुझे फ़ोन करे', 'याद रखो कि दादाजी का जन्मदिन 14 मार्च को है', 'दादाजी का जन्मदिन कब है?', 'मुझे 1 मिनट में दवाई लेने की याद दिलाओ', 'रोहन ने वादा किया है कि रविवार को फ़ोन करेगा', 'क्या बेटे ने जवाब दिया?', 'क्या नया है?', 'मेरे संदेश सुनाओ'],
     noSpeech: 'इस ब्राउज़र में बोलकर काम नहीं होता। Chrome इस्तेमाल करें, या नीचे लिखें।',
@@ -202,7 +204,12 @@ if (!S || S.v !== 2) S = seed();
 if (!S.set.theme) S.set.theme = 'dark';
 S.users.forEach(fixUser);
 if (S.set.sv !== 3) { S.set.keepVoice = false; S.set.sv = 3; }   // recording the mic twice (speech + MediaRecorder) made some phones capture nothing, so it is now opt-in
-const save = () => { try { localStorage.setItem('apno_v2', JSON.stringify(S)); } catch (e) {} };
+const persist = () => { try { localStorage.setItem('apno_v2', JSON.stringify(S)); } catch (e) {} };
+const save = () => { persist(); if (S.auth) schedSync(); };
+function whereAmI() {                              // SOS carries a map link when the phone allows location (3 s limit, never blocks the alert)
+  return new Promise(res => { if (!navigator.geolocation) return res(''); const t = setTimeout(() => res(''), 3500); navigator.geolocation.getCurrentPosition(p => { clearTimeout(t); res('📍 https://maps.google.com/?q=' + p.coords.latitude.toFixed(5) + ',' + p.coords.longitude.toFixed(5)); }, () => { clearTimeout(t); res(''); }, { timeout: 3000, maximumAge: 60000 }); });
+}
+const DL = () => S.auth ? null : nowTs();   // with a real server, "delivered" is set by the receiving phone
 const audioStore = {};
 function putAudio(id, url) { audioStore[id] = url; try { if (url.length < 400000) localStorage.setItem('apno_a_' + id, url); } catch (e) {} }
 function getAudio(id) { if (audioStore[id]) return audioStore[id]; try { return localStorage.getItem('apno_a_' + id); } catch (e) { return null; } }
@@ -625,9 +632,9 @@ async function imOk() {
   for (const to of S.users.filter(u => u.id !== from.id)) pushBuiltin('fine', from, to, false);
   from.lastOk = now; save(); render(); toast('📲 ' + l.imOkSent); say(l.imOkSent);
 }
-function pushBuiltin(key, from, to, urgent) {
+function pushBuiltin(key, from, to, urgent, loc) {
   const own = from.lang, txt = (PH[key][own] || PH[key].en)(uname(from, own)), tr = (PH[key][to.lang] || PH[key].en)(uname(from, to.lang));
-  S.messages.push({ id: rid(), from: from.id, to: to.id, lang: own, text: txt, orig: null, tr, trSrc: own === to.lang ? 'same' : 'builtin', hasAudio: false, urgent, t: nowTs(), delivered: nowTs(), heard: null, ack: null });
+  S.messages.push({ id: rid(), from: from.id, to: to.id, lang: own, text: txt + (loc ? ' ' + loc : ''), orig: null, tr: tr + (loc ? ' ' + loc : ''), trSrc: own === to.lang ? 'same' : 'builtin', hasAudio: false, urgent, t: nowTs(), delivered: DL(), heard: null, ack: null });
 }
 async function doConfirm() {
   const ps = S.pending; if (!ps) return;
@@ -640,9 +647,10 @@ async function doSend() {
   const from = me();
   if (ps.builtin) {                                  // safety messages never depend on the network
     const targets = S.users.filter(u => u.id !== from.id);
-    targets.forEach(to => pushBuiltin(ps.builtin, from, to, !!ps.urgent));
+    const loc = ps.builtin === 'sos' ? await whereAmI() : '';
+    targets.forEach(to => pushBuiltin(ps.builtin, from, to, !!ps.urgent, loc));
     save(); render();
-    toast('📲 ' + (S.ui === 'hi' ? 'SMS/WhatsApp सूचना भेजी (नमूना)' : 'SMS/WhatsApp alert sent (simulated)') + ' → 👪');
+    toast(sentToast('👪'));
     return say(ps.urgent ? L().sosSent : L().sentAll);
   }
   const items = ps.items || [{ type: 'send', to: ps.to, body: ps.body }];
@@ -657,16 +665,17 @@ async function doSend() {
       const tr = await translate(it.body, ps.lang, to.lang), id = rid();
       if (audio) putAudio(id, audio);
       const prev = [...S.messages].reverse().find(m => m.from === to.id && m.to === from.id && !m.answered);
-      S.messages.push({ id, from: from.id, to: to.id, lang: ps.lang, text: it.body, orig: items.length === 1 ? ps.orig : null, tr: tr.text, trSrc: tr.src, hasAudio: !!audio, urgent: !!ps.urgent, t: nowTs(), delivered: nowTs(), heard: null, ack: null });
+      S.messages.push({ id, from: from.id, to: to.id, lang: ps.lang, text: it.body, orig: items.length === 1 ? ps.orig : null, tr: tr.text, trSrc: tr.src, hasAudio: !!audio, urgent: !!ps.urgent, t: nowTs(), delivered: DL(), heard: null, ack: null });
       if (prev) prev.answered = true;
       names.push(uname(to));
     }
   }
   save(); render();
-  toast('📲 ' + (S.ui === 'hi' ? 'SMS/WhatsApp सूचना भेजी (नमूना)' : 'SMS/WhatsApp alert sent (simulated)') + ' → ' + (names.join(', ') || '✓'));
+  toast(sentToast(names.join(', ') || '✓'));
   if (ps.items) return say(L().batchDone(items.length));
   say(ps.to === 'all' ? L().sentAll : L().sent(names[0]));
 }
+const sentToast = who => S.auth ? '📲 ' + (S.ui === 'hi' ? 'परिवार को भेज दिया' : 'Sent to') + ' → ' + who : '📲 ' + (S.ui === 'hi' ? 'SMS/WhatsApp सूचना भेजी (नमूना)' : 'SMS/WhatsApp alert sent (simulated)') + ' → ' + who;
 function statusOf(m) { const st = L().st; return m.ack ? st.ack : m.heard ? st.heard : m.delivered ? st.delivered : st.sent; }
 async function replyCheck(p) {
   const l = L(), w = p.who;
@@ -860,9 +869,10 @@ function voiceOptions() {
 function langOptions(sel) { return LANGS.map(x => `<option value="${x.c}"${x.c === sel ? ' selected' : ''}>${x.n}</option>`).join(''); }
 function renderFam() {
   const l = L();
-  $('#tab-fam').innerHTML = `<h2>${l.group}: ${esc(S.group.name)}</h2>
-  <div class="card"><div class="meta">${l.code} <span class="badge sim">${l.simB}</span></div><b style="font-size:26px;letter-spacing:2px">${esc(S.group.code)}</b>
-    <div class="row"><button class="btn" data-act="invite">📤 ${l.shareInvite}</button></div></div>
+  const au = l.au, acct = S.auth ? `<div class="card"><div class="meta">${esc(au.signed)} <b>${esc(S.auth.me)}</b> · ☁️ ${esc(online ? au.cloud : au.offline)}</div><div class="row"><button class="btn alt" data-act="logout">${esc(au.out)}</button></div></div>` : '';
+  $('#tab-fam').innerHTML = `${acct}<h2>${l.group}: ${esc(S.group.name)}</h2>
+  <div class="card"><div class="meta">${l.code}${S.auth ? '' : ` <span class="badge sim">${l.simB}</span>`}</div><b style="font-size:26px;letter-spacing:2px">${esc(S.group.code)}</b>
+    <div class="row"><button class="btn" data-act="invite">📤 ${esc(au.inviteWa)}</button></div></div>
   <h2>${l.members}</h2>
   ${S.users.map(u => { const ph = (u.phone || '').replace(/[^\d+]/g, ''), wa = ph.replace(/\D/g, '');
     return `<div class="card"><b>${esc(uname(u))}</b> · ${esc(urel(u))}<div class="meta">${l.lastOk}: ${u.lastOk ? new Date(u.lastOk).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : l.never}</div>
@@ -875,15 +885,17 @@ function renderFam() {
     <input class="f" id="nm-name" placeholder="${l.name}"><select class="f" id="nm-rel">${Object.keys(RELS).map(k => `<option value="${k}">${esc(RELS[k][S.ui])}</option>`).join('')}</select>
     <input class="f" id="nm-phone" type="tel" placeholder="${esc(l.phone)}"><select class="f" id="nm-lang">${langOptions('hi')}</select>
     <button class="btn" data-act="addmember">${l.addBtn}</button></div>
-  <h2>${l.newGroup}</h2><div class="card"><input class="f" id="g-name" placeholder="${l.groupName}"><button class="btn" data-act="newgroup">${l.create}</button></div>
-  <h2>${l.joinGroup}</h2><div class="card"><input class="f" id="g-code" placeholder="${l.code}"><button class="btn" data-act="joingroup">${l.joinBtn}</button></div>
+  ${S.auth ? '' : `<h2>${l.newGroup}</h2><div class="card"><input class="f" id="g-name" placeholder="${l.groupName}"><button class="btn" data-act="newgroup">${l.create}</button></div>
+  <h2>${l.joinGroup}</h2><div class="card"><input class="f" id="g-code" placeholder="${l.code}"><button class="btn" data-act="joingroup">${l.joinBtn}</button></div>`}
   <h2>${l.settings}</h2><div class="card">
     <div class="meta">${l.textSize}</div><div class="seg">${l.sizes.map((x, i) => `<button data-act="scale" data-v="${[1, 1.25, 1.5][i]}" class="${S.set.scale === [1, 1.25, 1.5][i] ? 'on' : ''}">${esc(x)}</button>`).join('')}</div>
     <div class="meta">${l.voiceSpeed}: ${S.set.rate.toFixed(2)}×</div><input type="range" class="rng" id="rate" min="0.7" max="1.3" step="0.05" value="${S.set.rate}">
     <label><input type="checkbox" id="natural" ${S.set.natural ? 'checked' : ''}> ${l.natural}</label>
     <div class="meta" style="margin-top:12px">${l.voiceFor} (${lang(S.ui).n})</div><select class="f" id="voicesel">${voiceOptions()}</select>
     <div class="row"><button class="btn alt" data-act="testvoice">🔊 ${l.tryVoice}</button><button class="btn alt" data-act="vcheck">🩺 ${l.checkVoices}</button></div><div id="vc"></div>
-    <label style="display:block;margin-top:12px"><input type="checkbox" id="keepvoice" ${S.set.keepVoice ? 'checked' : ''}> ${l.keepVoice}</label></div>
+    <label style="display:block;margin-top:12px"><input type="checkbox" id="keepvoice" ${S.set.keepVoice ? 'checked' : ''}> ${l.keepVoice}</label>
+    <label style="display:block;margin-top:8px"><input type="checkbox" id="autoread" ${S.set.autoRead !== false ? 'checked' : ''}> ${esc(au.autoRead)}</label></div>
+  <div class="row"><button class="btn" data-act="backup">☁️ ${esc(au.backup)}</button><label class="btn alt" style="cursor:pointer">⬆ ${esc(au.restore)}<input type="file" id="restorefile" accept="application/json" hidden></label></div>
   <div class="row"><button class="btn alt" data-act="export">⬇ ${l.exportData}</button><button class="btn red" data-act="wipe">${l.wipe}</button></div>`;
 }
 function renderAbout() {
@@ -892,8 +904,8 @@ function renderAbout() {
     ['Speech to text in 11 Indian languages', 1, 'Browser Web Speech API (Chrome/Edge/Android). Needs internet. Accuracy varies by language and accent.'],
     ['Spoken replies in all 11 languages', 1, 'Neural voices from our own server route (/api/tts) for every language except Punjabi, then Google\'s online voice, then a phone voice only if the phone has one for that exact language. It never reads a language in a different language\'s voice. Use Family > Check voices to see what works on this phone.'],
     ['Several instructions at once ("tell daughter to call me at 9 and tell son to bring medicines")', 1, 'Split into separate actions, confirmed once, then sent to each person in their own language.'],
-    ['Emergency alert and "I am fine today" check-in', 1, 'Built-in wording in all 11 languages, so it works even when online translation is down. Delivery to other phones is still simulated.'],
-    ['Add / edit / delete memories, reminders, medicines, tasks; remove members; delete messages', 1, 'Forms in each tab, with dictation. Medicine reminders repeat daily or weekly and, if not confirmed in 30 minutes, notify the family (simulated delivery).'],
+    ['Emergency alert and "I am fine today" check-in', 1, 'Built-in wording in all 11 languages, so it works even when online translation is down. SOS also carries a map link when the phone allows location. Delivered to the other phones through the server.'],
+    ['Add / edit / delete memories, reminders, medicines, tasks; remove members; delete messages', 1, 'Forms in each tab, with dictation. Medicine reminders repeat daily or weekly and, if not confirmed in 30 minutes, the family is told (real message through the server).'],
     ['Call and WhatsApp a relative', 1, 'Add a phone number on the Family tab; the buttons open the phone dialer and WhatsApp.'],
     ['Record & keep original voice (messages and memories)', 1, 'MediaRecorder; stored on this device. May not work alongside speech on some phones.'],
     ['Understanding (send / everyone / remember / forget / remind / promises / tasks / ask / digest / SOS)', 1, 'Rule-based phrases in English and Hindi. Other languages are translated to English first, then understood. Not an AI model.'],
@@ -903,10 +915,12 @@ function renderAbout() {
     ['Message status: sent / delivered / heard / acknowledged', 1, 'Real state changes in the app when the receiver acts.'],
     ['Send a message on WhatsApp / share an invite', 1, 'Uses the phone\'s own WhatsApp/share sheet, so a real relative can receive it.'],
     ['Installable app (PWA) with offline shell', 1, 'Add to Home Screen from the browser menu.'],
-    ['Other family members\' phones', 0, 'Simulated: switch user at the top to act as them on one phone.'],
-    ['In-app delivery between phones, SMS alerts, SOS delivery', 0, 'Simulated: shown as a toast. There is no server yet. Use the WhatsApp button for real delivery.'],
-    ['Family groups, invite codes, joining', 0, 'Simulated: codes are generated locally.'],
-    ['Accounts & login', 0, 'Simulated: four sample accounts, no authentication.']
+    ['Real accounts, login and family groups', 1, 'Register with a username and password (hashed with scrypt, signed 30-day login). Create a family or join with its code. Demo family: savitri, rohan, meera, arjun, password demo123.'],
+    ['Messages, SOS, check-ins, shared memories and medicine status between different phones', 1, 'Synced through our server every few seconds. New messages are read aloud automatically and show a notification when the app is in the background tab. Private memories never leave their owner.'],
+    ['Family today strip', 1, 'Shows who checked in today and whether medicines were taken or missed, so nobody has to ask.'],
+    ['Backup to Google Drive', 1, 'Uses the phone share sheet (pick Drive) to save a backup file, and restores it later. No Google login or key inside the app.'],
+    ['Push notifications when the app is fully closed, SMS', 0, 'Not built: needs paid or key-based services. Open the app (or keep it in a tab) to receive. The WhatsApp button covers urgent cases.'],
+    ['Voice messages as audio between phones', 0, 'Text and translated text are delivered. The optional original-voice recording stays on the sender\'s phone.']
   ];
   $('#tab-about').innerHTML = `<h2>${l.aboutTitle}</h2><table>${rows.map(r => `<tr><td><span class="badge ${r[1] ? 'real' : 'sim'}">${r[1] ? l.real : l.simB}</span></td><td><b>${r[0]}</b><br><small>${r[2]}</small></td></tr>`).join('')}</table>`;
 }
@@ -914,6 +928,7 @@ function renderHome() {
   const l = L();
   if (!$('#reply').textContent) $('#reply').textContent = l.hello(uname(me()));
   $('#mic-label').textContent = listening ? (micPaused ? l.paused : l.listenStop) : l.speak;
+  $('#fstrip').innerHTML = strip();
   $('#t-type').textContent = l.type; $('#t-go').textContent = l.go; $('#sos').textContent = l.sosBtn; $('#imok').textContent = l.imOk;
   $('#examples').innerHTML = l.ex.map(e => `<button data-ex="${esc(e)}">“${esc(e)}”</button>`).join('');
 }
@@ -934,6 +949,7 @@ function render() {
   document.documentElement.dataset.theme = S.set.theme; const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = S.set.theme === 'light' ? '#f4f3ee' : '#0d0e11';
   $('#themebtn').textContent = S.set.theme === 'light' ? '🌙' : '☀️'; $('#themebtn').title = l.themeSw;
   $('#langname').textContent = lang(S.ui).n;
+  $('#who').hidden = !!(S.auth && !S.auth.demo);
   $('#who').innerHTML = S.users.map(u => `<button data-who="${u.id}" class="${u.id === S.me ? 'on' : ''}">${esc(uname(u))}<small>${esc(urel(u))}</small></button>`).join('');
   const icons = { home: '🎤', msgs: '✉️', mems: '🧠', rems: '✅', fam: '👪', about: 'ℹ️' };
   const unread = S.messages.filter(m => m.to === S.me && !m.heard).length;
@@ -966,7 +982,7 @@ document.addEventListener('click', e => {
   if (t.id === 'themebtn') { S.set.theme = S.set.theme === 'light' ? 'dark' : 'light'; save(); return render(); }
   if (t.id === 'sos') return askSOS();
   if (t.id === 'imok') return imOk();
-  if (t.dataset.who) { S.me = t.dataset.who; S.ui = me().lang; S.pending = null; S.replyTarget = null; save(); $('#reply').textContent = ''; $('#heard').textContent = ''; render(); loadOverlay(S.ui); if (tab === 'home') speak(L().hello(uname(me()))); return; }
+  if (t.dataset.who) { S.me = t.dataset.who; if (S.auth) { S.auth.as = S.me; S.sync.since = 0; firstPull = true; announced = new Set(); syncNow(); } S.ui = me().lang; S.pending = null; S.replyTarget = null; save(); $('#reply').textContent = ''; $('#heard').textContent = ''; render(); loadOverlay(S.ui); if (tab === 'home') speak(L().hello(uname(me()))); return; }
   if (t.dataset.tab) return setTab(t.dataset.tab);
   if (t.dataset.ex !== undefined) { lastAudioPromise = null; return handle(t.dataset.ex); }
   if (t.id === 'mic' || t.closest('#mic')) return toggleMic();
@@ -1005,13 +1021,15 @@ document.addEventListener('click', e => {
   if (act === 'testvoice') speak(SAMPLE[S.ui], S.ui);
   if (act === 'vcheck') voiceCheck();
   if (act === 'sample') speak(SAMPLE[t.dataset.v], t.dataset.v);
+  if (act === 'logout') { logout(); showAuth('login'); render(); return; }
+  if (act === 'backup') return backup();
   if (act === 'invite') {
-    const text = `Join our family on APNO KI AAWAAZ. Group code: ${S.group.code}\n${location.href}`;
+    const text = `Join our family on APNO KI AAWAAZ. Open ${location.origin} , tap "Create account" > "Join with a family code" and enter ${S.group.code}`;
     if (navigator.share) navigator.share({ title: 'APNO KI AAWAAZ', text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
   }
   if (act === 'addmember') {
     const n = $('#nm-name').value.trim(), k = $('#nm-rel').value; if (!n) return;
-    const u = { id: rid(), name: {}, rel: {}, relKey: k, lang: $('#nm-lang').value, phone: $('#nm-phone').value.trim(), names: [n.toLowerCase()] };
+    const u = { id: rid(), name: {}, rel: {}, relKey: k, lang: $('#nm-lang').value, phone: $('#nm-phone').value.trim(), names: [n.toLowerCase()], managed: true };
     if (/[A-Za-z]/.test(n)) u.name.en = n; else u.name[S.ui] = n;   // a name typed in Latin letters is transliterated for each reader later
     fixUser(u); S.users.push(u); save(); render(); toast(L().invited(n)); ensureNames();
   }
@@ -1060,7 +1078,7 @@ async function alertFamilyMissed(r) {
   const owner = user(r.owner); if (!owner) return;
   for (const to of S.users.filter(u => u.id !== owner.id)) {
     const body = T.en.medAlert(uname(owner, 'en'), r.text), tr = await translate(body, 'en', to.lang);
-    S.messages.push({ id: rid(), from: owner.id, to: to.id, lang: 'en', text: body, orig: null, tr: tr.text, trSrc: tr.src, hasAudio: false, urgent: true, t: nowTs(), delivered: nowTs(), heard: null, ack: null });
+    S.messages.push({ id: rid(), from: owner.id, to: to.id, lang: 'en', text: body, orig: null, tr: tr.text, trSrc: tr.src, hasAudio: false, urgent: true, t: nowTs(), delivered: DL(), heard: null, ack: null });
   }
   save(); if (tab === 'msgs') renderMsgs(); render();
 }
@@ -1082,7 +1100,149 @@ setInterval(() => {
   });
 }, 4000);
 
+/* ---------- accounts + family sync (real server: /api/v1) ---------- */
+const COLLS = ['users', 'messages', 'reminders', 'memories'];
+const fp = it => JSON.stringify(it, (k, v) => k[0] === '_' ? undefined : v);
+let syncing = false, syncTimer = null, again = false, firstPull = true, announced = new Set(), online = true;
+async function api(op, body) {
+  const r = await fetch('/api/v1?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error(j.error || 'error'); e.status = r.status; throw e; }
+  return j;
+}
+function schedSync() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 500); }
+function setDot() { const d = $('#syncdot'); if (!d) return; d.hidden = !S.auth; d.textContent = online ? '☁️' : '📴'; d.title = online ? L().au.cloud : L().au.offline; d.className = 'iconbtn syncdot' + (online ? '' : ' off'); }
+async function syncNow() {
+  if (!S.auth) return;
+  if (syncing) { again = true; return; }
+  syncing = true;
+  try {
+    const st = S.sync = S.sync || { snap: {}, since: 0 }, now = nowTs(), ch = {}, del = {}, pend = {}, pdel = [];
+    for (const c of COLLS) {
+      ch[c] = []; del[c] = []; const seen = new Set();
+      for (const it of S[c]) { seen.add(it.id); const f = fp(it); if (st.snap[c + ':' + it.id] !== f) { it._u = now; ch[c].push(it); pend[c + ':' + it.id] = f; } }
+      for (const k of Object.keys(st.snap)) if (k.startsWith(c + ':') && !seen.has(k.slice(c.length + 1))) { del[c].push(k.slice(c.length + 1)); pdel.push(k); }
+    }
+    const res = await api('sync', { token: S.auth.token, as: S.auth.demo ? S.auth.as : undefined, since: st.since, changes: ch, deleted: del });
+    online = true; Object.assign(st.snap, pend); pdel.forEach(k => delete st.snap[k]);   // only now are these changes counted as sent
+    if (res.seq < st.since) { st.since = 0; st.snap = {}; syncing = false; return syncNow(); }   // server was reset: upload our copy again
+    let changed = false;
+    for (const c of COLLS) for (const it of res.items[c]) {
+      const k = c + ':' + it.id, idx = S[c].findIndex(x => x.id === it.id), cur = idx >= 0 ? S[c][idx] : null;
+      if (cur && st.snap[k] !== undefined && fp(cur) !== st.snap[k]) continue;   // edited on this phone while the request was running; it goes out next round
+      if (it._del) { if (cur) { S[c].splice(idx, 1); changed = true; } delete st.snap[k]; continue; }
+      const o = Object.assign({}, it); if (c === 'users') fixUser(o);
+      if (c === 'messages' && o.to === S.me && !o.delivered) o.delivered = nowTs();
+      if (idx >= 0) { if (fp(cur) === fp(o)) { cur._u = o._u; continue; } S[c][idx] = o; } else S[c].push(o);
+      st.snap[k] = fp(o); changed = true;
+      if (c === 'messages' && o.to === S.me && !announced.has(o.id)) { announced.add(o.id); if (!firstPull && !o.heard) incoming(o); }
+    }
+    st.since = res.seq; firstPull = false; S.group = res.family || S.group;
+    persist(); if (changed) { render(); }
+  } catch (e) {
+    if (e.status === 401 && S.auth) { logout(); showAuth('login', e.message); } else online = false;
+  }
+  syncing = false; setDot();
+  if (again) { again = false; schedSync(); }
+}
+function incoming(m) {                                // a new message arrived from another phone
+  const from = user(m.from), nm = from ? uname(from, me().lang) : '', body = m.tr && m.lang !== me().lang ? m.tr : m.text;
+  toast((m.urgent ? '🆘 ' : '✉️ ') + nm + ': ' + body);
+  try { if (m.urgent && navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+  try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification(nm, { body, icon: 'icon-192.png', tag: m.id }); } catch (e) {}
+  if (S.set.autoRead !== false && !listening) { m.heard = nowTs(); speak((m.urgent ? '' : '') + nm + ': ' + body, me().lang); }
+  save();
+}
+async function enter(res) {
+  S.guest = false; S.me = res.me; S.group = res.family;
+  S.auth = { token: res.token, me: res.me, as: res.me, demo: !!res.demo };
+  S.users = [{ id: res.me, name: { en: res.me }, rel: { en: 'Family' }, lang: S.ui, names: [res.me] }]; S.messages = []; S.reminders = []; S.memories = [];
+  S.sync = { snap: { ['users:' + res.me]: fp(S.users[0]) }, since: 0 }; firstPull = true;   // the placeholder must never overwrite the real record announced = new Set(); S.pending = null; S.replyTarget = null;
+  await syncNow();
+  const m = me(); if (m && m.lang) S.ui = m.lang;
+  persist(); $('#auth').hidden = true; $('#reply').textContent = ''; render(); loadOverlay(S.ui);
+  try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  speak(L().hello(uname(me())));
+}
+function logout() {
+  const set = S.set, ui = S.ui; S = seed(); S.set = set; S.ui = ui; persist(); firstPull = true; announced = new Set(); setDot();
+}
+function authForm(mode, msg) {
+  const a = L().au, h = x => esc(x);
+  const demo = ['savitri', 'rohan', 'meera', 'arjun'].map(id => { const u = SEED_USERS.find(x => x.id === id); return `<button class="btn alt" data-auth="demo" data-u="${id}">${h(u.name.en)}<small> ${h(u.rel.en)}</small></button>`; }).join('');
+  const reg = mode === 'register';
+  $('#auth').innerHTML = `<div class="authbox"><div class="brand big">APNO KI <b>AAWAAZ</b></div><p class="meta">${h(a.sub)}</p>
+    <div class="authmsg" id="authmsg" aria-live="polite">${h(msg || '')}</div>
+    ${reg ? `<input class="f" id="a-name" autocomplete="name" placeholder="${h(a.name)}">` : ''}
+    <input class="f" id="a-user" autocomplete="username" autocapitalize="none" placeholder="${h(a.user)}">
+    <input class="f" id="a-pass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}" placeholder="${h(a.pass)}">
+    ${reg ? `<div class="meta">${h(a.lang)}</div><select class="f" id="a-lang">${langOptions(S.ui)}</select>
+      <div class="meta">${h(a.rel)}</div><select class="f" id="a-rel">${Object.keys(RELS).map(k => `<option value="${k}">${h(RELS[k][S.ui])}</option>`).join('')}</select>
+      <div class="seg"><button data-auth="fam" data-v="new" class="on" id="a-fnew">${h(a.famNew)}</button><button data-auth="fam" data-v="join" id="a-fjoin">${h(a.famJoin)}</button></div>
+      <input class="f" id="a-fname" placeholder="${h(a.famName)}"><input class="f" id="a-code" placeholder="${h(a.code)}" hidden>
+      <input class="f" id="a-phone" type="tel" placeholder="${h(a.phone)}">` : ''}
+    <button class="btn" data-auth="${reg ? 'register' : 'login'}">${h(reg ? a.reg : a.login)}</button>
+    <button class="linkbtn" data-auth="switch" data-v="${reg ? 'login' : 'register'}">${h(reg ? a.toLogin : a.toReg)}</button>
+    ${reg ? '' : `<h3>${h(a.demoH)}</h3><div class="demorow">${demo}</div><div class="meta">${h(a.demoN)}</div>`}
+    <button class="linkbtn" data-auth="guest">${h(a.guest)}</button></div>`;
+}
+function showAuth(mode, msg) { authForm(mode || 'login', msg); $('#auth').hidden = false; }
+async function authAct(t) {
+  const a = L().au, v = id => ($('#' + id) ? $('#' + id).value.trim() : '');
+  const k = t.dataset.auth;
+  if (k === 'switch') return authForm(t.dataset.v);
+  if (k === 'guest') { S.guest = true; persist(); $('#auth').hidden = true; return render(); }
+  if (k === 'fam') { const j = t.dataset.v === 'join'; $('#a-fnew').classList.toggle('on', !j); $('#a-fjoin').classList.toggle('on', j); $('#a-fname').hidden = j; $('#a-code').hidden = !j; return; }
+  const msg = x => { $('#authmsg').textContent = x; };
+  msg(a.wait);
+  try {
+    let res;
+    if (k === 'demo') res = await api('login', { username: t.dataset.u, password: 'demo123' });
+    else if (k === 'login') res = await api('login', { username: v('a-user'), password: $('#a-pass').value });
+    else res = await api('register', { username: v('a-user'), password: $('#a-pass').value, name: v('a-name'), lang: v('a-lang'), relKey: v('a-rel'), rel: RELS[v('a-rel')] && RELS[v('a-rel')].en, phone: v('a-phone'), familyName: v('a-fname'), join: !$('#a-code').hidden ? v('a-code') : '' });
+    await enter(res);
+  } catch (e) { msg(e.status ? e.message : (S.ui === 'hi' ? 'सर्वर तक नहीं पहुँचे। इंटरनेट देखिए।' : 'Cannot reach the server. Check the internet.')); }
+}
+/* what the family can see at a glance */
+function wellbeing() {
+  const day = new Date(); day.setHours(0, 0, 0, 0); const d0 = day.getTime();
+  return S.users.filter(u => u.id !== S.me).map(u => {
+    const meds = S.reminders.filter(r => r.med && r.owner === u.id), logs = meds.flatMap(r => (r.log || []).filter(x => x.t >= d0));
+    return { u, ok: u.lastOk && u.lastOk >= d0 ? u.lastOk : null, taken: logs.filter(x => x.s === 'taken').length, missed: logs.filter(x => x.s === 'missed').length, hasMeds: meds.length > 0, late: new Date().getHours() >= 10 };
+  });
+}
+function strip() {
+  const w = wellbeing(); if (!w.length) return '';
+  return `<div class="meta">${esc(L().au.famToday)}</div><div class="fchips">` + w.map(x => {
+    const bad = x.missed || (!x.ok && x.late), cls = bad ? 'bad' : x.ok ? 'good' : '';
+    return `<span class="fchip ${cls}"><b>${esc(uname(x.u))}</b> ${x.ok ? '✅ ' + ago(x.ok) : x.late ? '⚠️' : '·'}${x.hasMeds ? ' 💊' + x.taken + (x.missed ? ' ❗' + x.missed : '') : ''}</span>`;
+  }).join('') + '</div>';
+}
+async function backup() {
+  const a = L().au, data = JSON.stringify({ app: 'apno', exportedAt: new Date().toISOString(), user: S.me, memories: S.memories.filter(x => x.owner === S.me), reminders: S.reminders.filter(x => x.owner === S.me), messages: S.messages.filter(x => x.from === S.me || x.to === S.me) }, null, 1);
+  const f = new File([data], 'apno-backup-' + new Date().toISOString().slice(0, 10) + '.json', { type: 'application/json' });
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'APNO KI AAWAAZ backup' }); return toast(a.bkDone); } } catch (e) { if (e.name === 'AbortError') return; }
+  const l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = f.name; l.click(); toast(a.bkDone);
+}
+function restore(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result); if (d.app !== 'apno') throw 0;
+      for (const [c, own] of [['memories', 'owner'], ['reminders', 'owner']]) (d[c] || []).forEach(x => { if (x.id && !S[c].some(y => y.id === x.id)) { x[own] = S.me; S[c].push(x); } });
+      (d.messages || []).forEach(x => { if (x.id && !S.messages.some(y => y.id === x.id)) S.messages.push(x); });
+      save(); render(); toast(L().au.bkRestored);
+    } catch (e) { toast(L().au.bad); }
+  };
+  r.readAsText(file);
+}
+document.addEventListener('click', e => { const t = e.target.closest('[data-auth]'); if (t) authAct(t); });
+document.addEventListener('change', e => { if (e.target.id === 'restorefile' && e.target.files[0]) restore(e.target.files[0]); if (e.target.id === 'autoread') { S.set.autoRead = e.target.checked; save(); } });
+setInterval(() => { if (S.auth) syncNow(); }, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.auth) syncNow(); });
+
 try { speechSynthesis.onvoiceschanged = () => { if (tab === 'fam') renderFam(); }; } catch (e) {}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => {});
 render(); setMic(false); loadOverlay(S.ui);
+setDot(); if (S.auth) syncNow(); else if (!S.guest) showAuth('login');
 })();

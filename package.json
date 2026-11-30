@@ -1,8 +1,9 @@
 {
   "name": "apno-ki-aawaaz",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "Voice-first family messages, memories and reminders for Indian families",
   "engines": { "node": ">=20" },
-  "dependencies": { "msedge-tts": "^2.1.1" }
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "@vercel/blob": "^2.9.0", "msedge-tts": "^2.1.1" }
 }
